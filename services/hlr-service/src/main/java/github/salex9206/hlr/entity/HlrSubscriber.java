@@ -17,16 +17,14 @@ import java.time.Instant;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class HlrSubscriber {
-    public enum LiveStatus {
-        LIVE,
-        ABSENT,
-        UNKNOWN
-    }
+
+    public enum LiveStatus { LIVE, ABSENT, UNKNOWN }
 
     @Id
+    @Column(name = "e164_number", length = 20)
     private String e164Number;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20)
     private String imsi;
 
     @Column(nullable = false, length = 3)
@@ -35,37 +33,48 @@ public class HlrSubscriber {
     @Column(nullable = false, length = 3)
     private String mnc;
 
-    @Column(nullable = false)
+    @Column(name = "origin_network", nullable = false, length = 100)
     private String originNetwork;
 
-    @Column(nullable = false)
+    @Column(name = "current_network", nullable = false, length = 100)
     private String currentNetwork;
 
-    @Column
+    @Column(name = "msc_address", length = 100)
     private String mscAddress;
 
-    @Column (nullable = false)
-    private boolean isPorted;
+    @Column(name = "is_ported", nullable = false)
+    private boolean ported;
 
-    @Column (nullable = false)
-    private boolean isRoaming;
+    @Column(name = "is_roaming", nullable = false)
+    private boolean roaming;
 
-    @Column(columnDefinition = "CHAR(2)")
+    /** ISO 3166-1 alpha-2: "RU", "DE". */
+    @Column(name = "home_country", nullable = false, length = 2)
+    private String homeCountry;
+
+    /** "Moscow", "Berlin". */
+    @Column(name = "home_city", nullable = false, length = 100)
+    private String homeCity;
+
+    @Column(name = "roaming_country", columnDefinition = "CHAR(2)")
     @JdbcTypeCode(SqlTypes.CHAR)
     private String roamingCountry;
 
-    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "live_status", nullable = false, columnDefinition = "live_status_enum")
     private LiveStatus liveStatus;
 
-    @Column
+    /** Текущий город (может отличаться от home_city в роуминге). */
+    @Column(length = 100)
     private String location;
 
-    @Column(nullable = false, insertable = false, updatable = false)
-    @Generated(event = EventType.INSERT)
+    /** Когда состояние абонента реально изменилось (триггер БД). */
+    @Column(name = "last_updated_at", nullable = false, insertable = false, updatable = false)
+    @Generated(event = {EventType.INSERT, EventType.UPDATE})
     private Instant lastUpdatedAt;
 
-    @Column
+    /** Когда последний раз выполнялся lookup (обновляется сервисом). */
+    @Column(name = "simulated_at")
     private Instant simulatedAt;
 }

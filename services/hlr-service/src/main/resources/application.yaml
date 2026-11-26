@@ -1,0 +1,15 @@
+app:
+  name: hlr-service
+
+hlr:
+  simulation:
+    enabled: true
+    paused: false
+    seed: 42
+    roaming-start-chance: 0.05
+    roaming-end-chance: 0.2
+    absent-chance: 0.03
+    recover-chance: 0.3
+    porting-chance: 0.01
+    location-change-chance: 0.02
+

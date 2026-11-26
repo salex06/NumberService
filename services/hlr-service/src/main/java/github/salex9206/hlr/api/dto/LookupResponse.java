@@ -2,6 +2,8 @@ package github.salex9206.hlr.api.dto;
 
 import lombok.Builder;
 
+import java.time.Instant;
+
 @Builder
 public record LookupResponse(
         String e164,
@@ -16,7 +18,7 @@ public record LookupResponse(
         String roamingCountry,
         String liveStatus,
         String location,
-        String fetchedAt,
+        Instant fetchedAt,
         boolean changed
 ) {
 }
