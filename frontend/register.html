@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="container">
+    <h1>Регистрация</h1>
+
+    <form id="registerForm" class="form" novalidate>
+        <fieldset>
+            <legend>Учётная запись</legend>
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" required
+                       maxlength="255" autocomplete="email">
+            </div>
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" required
+                       minlength="3" maxlength="50" pattern="[A-Za-z0-9_]+"
+                       autocomplete="username">
+                <span class="hint">3–50 символов: буквы, цифры, подчёркивание</span>
+            </div>
+            <div class="field">
+                <label for="password">Пароль</label>
+                <input id="password" name="password" type="password" required
+                       minlength="8" maxlength="128" autocomplete="new-password">
+                <span class="hint">Не менее 8 символов</span>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Профиль</legend>
+            <div class="field">
+                <label for="displayName">Отображаемое имя</label>
+                <input id="displayName" name="displayName" type="text" required maxlength="100">
+            </div>
+            <div class="field">
+                <label for="avatarUrl">Фото профиля (URL)</label>
+                <input id="avatarUrl" name="avatarUrl" type="url"
+                       maxlength="500" placeholder="https://...">
+                <span class="hint">Необязательно</span>
+            </div>
+            <div class="field">
+                <label for="bio">О себе</label>
+                <textarea id="bio" name="bio" rows="3" maxlength="1000"></textarea>
+                <span class="hint">Необязательно</span>
+            </div>
+        </fieldset>
+
+        <div id="formError" class="form-error" hidden></div>
+        <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+    </form>
+</main>
+
+<script src="app.js"></script>
+<script>
+    // AUTH-1: кнопка «Зарегистрироваться» — только для Anonymous
+    if (getSession()) { location.href = 'profile.html'; }
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const error = document.getElementById('formError');
+      error.hidden = true;
+
+      const payload = {
+        email:    form.email.value.trim(),
+        username: form.username.value.trim(),
+        password: form.password.value,
+        profile: {
+          displayName: form.displayName.value.trim(),
+          avatarUrl:   form.avatarUrl.value.trim() || null,
+          bio:         form.bio.value.trim() || null,
+        },
+      };
+
+      if (!payload.email || !payload.username || !payload.password
+          || !payload.profile.displayName) {
+        error.textContent = 'Заполните все обязательные поля';
+        error.hidden = false;
+        return;
+      }
+
+      try {
+        const resp = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        // AUTH-1: дубликат email/username
+        if (resp.status === 409) {
+          const problem = await resp.json().catch(() => ({}));
+          const detail = (problem.detail || '').toLowerCase();
+          if (detail.includes('email')) {
+            error.textContent = 'Пользователь с таким email уже существует';
+          } else if (detail.includes('username')) {
+            error.textContent = 'Пользователь с таким username уже существует';
+          } else {
+            error.textContent = 'Пользователь с таким email/username уже существует';
+          }
+          error.hidden = false;
+          return;
+        }
+
+        if (!resp.ok) {
+          error.textContent = 'Не удалось зарегистрироваться. Попробуйте позже.';
+          error.hidden = false;
+          return;
+        }
+
+        // AUTH-1: успех — toast + редирект на вход, БЕЗ аутентификации
+        showToast('Регистрация прошла успешно! Теперь войдите в систему.', 'success', 3000);
+        setTimeout(() => location.href = 'login.html', 1500);
+      } catch {
+        error.textContent = 'Ошибка сети. Попробуйте позже.';
+        error.hidden = false;
+      }
+    });
+</script>
+</body>
+</html>

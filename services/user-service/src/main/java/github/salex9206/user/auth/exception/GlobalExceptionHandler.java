@@ -46,6 +46,11 @@ public class GlobalExceptionHandler {
         return handle(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
     }
 
+    @ExceptionHandler(WrongPasswordException.class)
+    public ResponseEntity<?> handleWrongPassword(WrongPasswordException ex) {
+        return handle(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
     private ResponseEntity<?> handle(HttpStatus code, String message) {
         ErrorResponse response = ErrorResponse.builder()
                 .code(code.value())

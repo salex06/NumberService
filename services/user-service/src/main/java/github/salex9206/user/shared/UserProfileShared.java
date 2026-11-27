@@ -13,6 +13,7 @@ import java.util.UUID;
 @Builder
 public class UserProfileShared {
     @NotNull private UUID userId;
-    @NotBlank private String name;
-    @NotBlank private String surname;
+    @NotBlank private String displayName;
+    private String avatarUrl;
+    private String bio;
 }

@@ -5,6 +5,7 @@ import github.salex9206.user.auth.api.dto.TokenRequest;
 import github.salex9206.user.auth.api.dto.TokenResponse;
 import github.salex9206.user.auth.repository.UserRepository;
 import github.salex9206.user.auth.security.JwtService;
+import github.salex9206.user.shared.IProfileFacade;
 import lombok.RequiredArgsConstructor;
 import org.apache.catalina.Role;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -22,7 +23,7 @@ public class TokenService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final UserRepository userRepository;
-    private final JwtProperties jwtProperties;
+    private final IProfileFacade profileFacade;
 
     public TokenResponse generateToken(TokenRequest request) {
         authenticationManager.authenticate(
@@ -30,6 +31,7 @@ public class TokenService {
 
         var user = userRepository.findUserByUsername(request.getUsername())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + request.getUsername()));
+        var userProfile = profileFacade.getProfile(user.getId());
 
         Map<String, Object> claims = new HashMap<>();
         claims.put("username", user.getUsername());
@@ -43,8 +45,9 @@ public class TokenService {
 
         return TokenResponse.builder()
                 .accessToken(token)
-                .tokenType("Bearer")
-                .expiresIn(jwtProperties.getValidity().getSeconds())
+                .username(request.getUsername())
+                .displayName(userProfile.get().getDisplayName())
+                .avatarUrl(userProfile.get().getAvatarUrl())
                 .build();
     }
 }

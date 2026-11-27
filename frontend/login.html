@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="container">
+    <h1>Вход</h1>
+
+    <form id="loginForm" class="form" novalidate>
+        <div class="field">
+            <label for="identifier">Логин</label>
+            <input id="identifier" name="identifier" type="text" required
+                   autocomplete="username" autofocus>
+        </div>
+        <div class="field">
+            <label for="password">Пароль</label>
+            <input id="password" name="password" type="password" required
+                   autocomplete="current-password">
+        </div>
+        <div id="formError" class="form-error" hidden></div>
+        <button type="submit" class="btn btn-primary">Войти</button>
+    </form>
+</main>
+
+<script src="app.js"></script>
+<script>
+    // AUTH-2: кнопка «Войти» — только для Anonymous
+    if (getSession()) { location.href = 'profile.html'; }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const error = document.getElementById('formError');
+      error.hidden = true;
+
+      const username = form.identifier.value.trim();
+      const password = form.password.value;
+
+      try {
+        const resp = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+
+        // AUTH-2: неверные креды
+        if (resp.status === 401) {
+          error.textContent = 'Логин и/или пароль неверные';
+          error.hidden = false;
+          return;
+        }
+
+        // AUTH-2: заблокированный пользователь
+        if (resp.status === 403) {
+          showToast(
+            'Ваш аккаунт заблокирован. Попробуйте найти контакты администратора и попросить его восстановить аккаунт.',
+            'error', 8000
+          );
+          return;
+        }
+
+        if (!resp.ok) {
+          error.textContent = 'Не удалось войти. Попробуйте позже.';
+          error.hidden = false;
+          return;
+        }
+
+        const data = await resp.json();
+        // Контракт: { accessToken, username, avatarUrl? }
+        localStorage.setItem('accessToken', data.accessToken);
+        if (data.username)    localStorage.setItem('username', data.username);
+        if (data.displayName) localStorage.setItem('displayName', data.displayName);
+        if (data.avatarUrl)   localStorage.setItem('avatarUrl', data.avatarUrl);
+
+        // AUTH-2: редирект на страницу профиля
+        location.href = 'profile.html';
+      } catch {
+        error.textContent = 'Ошибка сети. Попробуйте позже.';
+        error.hidden = false;
+      }
+    });
+</script>
+</body>
+</html>

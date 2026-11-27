@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мой профиль — Phone Score</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="container">
+    <h1>Мой профиль</h1>
+
+    <!-- PROF-1: карточка профиля -->
+    <section class="profile-card">
+        <div class="profile-avatar"><div id="avatarView" class="avatar-fallback">?</div></div>
+        <div class="profile-info">
+            <div class="profile-field">
+                <span class="label">Отображаемое имя</span>
+                <span class="value" id="displayNameView">—</span>
+                <button class="btn btn-outline btn-sm" data-edit="name">Редактировать</button>
+            </div>
+            <div class="profile-field">
+                <span class="label">Фото профиля</span>
+                <span class="value" id="avatarUrlView">—</span>
+                <button class="btn btn-outline btn-sm" data-edit="avatar">Редактировать</button>
+            </div>
+            <div class="profile-field">
+                <span class="label">О себе</span>
+                <span class="value" id="bioView">—</span>
+                <button class="btn btn-outline btn-sm" data-edit="bio">Редактировать</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROF-1: разворачивающиеся списки -->
+    <details class="accordion">
+        <summary>Мои добавленные номера (<span id="numbersCount">0</span>)</summary>
+        <div id="numbersList" class="list"></div>
+    </details>
+
+    <details class="accordion">
+        <summary>Мои оценённые номера (<span id="ratingsCount">0</span>)</summary>
+        <div id="ratingsList" class="list"></div>
+    </details>
+
+    <details class="accordion">
+        <summary>Мои комментарии к номерам (<span id="commentsCount">0</span>)</summary>
+        <div id="commentsList" class="list"></div>
+    </details>
+
+    <!-- PROF-3: удаление профиля -->
+    <div class="danger-zone" id="dangerZone" hidden>
+        <button type="button" class="btn btn-danger" id="deleteProfileBtn">Удалить профиль</button>
+    </div>
+</main>
+
+<!-- PROF-2: модальные окна редактирования -->
+<dialog id="editNameDialog">
+    <form method="dialog" id="editNameForm" class="dialog-body">
+        <h2>Редактировать имя</h2>
+        <div class="field">
+            <label>Текущее имя</label>
+            <input type="text" id="editNameCurrent" readonly>
+        </div>
+        <div class="field">
+            <label for="editNameInput">Новое имя</label>
+            <input type="text" id="editNameInput" maxlength="60" required>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" data-close>Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="editAvatarDialog">
+    <form method="dialog" id="editAvatarForm" class="dialog-body">
+        <h2>Редактировать фото</h2>
+        <div class="field">
+            <label for="editAvatarInput">URL изображения (PNG/JPG, ≤ 2 МБ)</label>
+            <input type="url" id="editAvatarInput" maxlength="500" required>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" data-close>Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="editBioDialog">
+    <form method="dialog" id="editBioForm" class="dialog-body">
+        <h2>Редактировать «о себе»</h2>
+        <div class="field">
+            <label for="editBioInput">Текст</label>
+            <textarea id="editBioInput" rows="6" maxlength="1000"></textarea>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" data-close>Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- PROF-3: подтверждение удаления -->
+<dialog id="deleteProfileDialog">
+    <form method="dialog" id="deleteProfileForm" class="dialog-body">
+        <h2>Удалить профиль</h2>
+        <p style="color:#b91c1c;font-weight:600;">Аккаунт будет удален навсегда!</p>
+        <div class="field">
+            <label for="deletePassword">Введите пароль для подтверждения</label>
+            <input type="password" id="deletePassword" required autocomplete="current-password">
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" data-close>Отмена</button>
+            <button type="submit" class="btn btn-danger">Удалить</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="app.js"></script>
+<script src="profile.js"></script>
+</body>
+</html>

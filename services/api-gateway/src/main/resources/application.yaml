@@ -9,7 +9,12 @@ spring:
             - id: user-service-auth
               uri: http://user-service:${USER_SERVICE_PORT:-8080}
               predicates:
-                - Path=/api/auth/**
+                - Path=/api/auth/**,/api/user/**
+
+            - id: user-service-profile
+              uri: http://user-service:${USER_SERVICE_PORT:-8080}
+              predicates:
+                - Path=/api/profile/**
 
             - id: user-service-api-docs
               uri: http://user-service:${USER_SERVICE_PORT:-8080}

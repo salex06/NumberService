@@ -17,8 +17,11 @@ public class UserProfile {
     private UUID userId;
 
     @Column(nullable = false, length = 64) // TODO: avoid magic number
-    private String name;
+    private String displayName;
 
-    @Column(nullable = false, length = 64) // TODO: avoid magic number
-    private String surname;
+    @Column
+    private String avatarUrl;
+
+    @Column
+    private String bio;
 }

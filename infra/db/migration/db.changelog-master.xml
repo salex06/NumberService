@@ -14,5 +14,6 @@
     <include file="007-number-service-update-status-enum.sql" relativeToChangelogFile="true"/>
     <include file="008-hlr-service-init.sql" relativeToChangelogFile="true"/>
     <include file="009-hlr-service-update.sql" relativeToChangelogFile="true"/>
+    <include file="010-user-service-update-scheme.sql" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

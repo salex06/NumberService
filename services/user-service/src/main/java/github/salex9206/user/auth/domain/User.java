@@ -19,6 +19,9 @@ public class User {
     @Id
     private UUID id;
 
+    @Column(nullable = false)
+    private String email;
+
     @Column(nullable = false, length = 64) // TODO: avoid magic number
     private String username;
 

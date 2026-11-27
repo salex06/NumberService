@@ -6,7 +6,7 @@ import github.salex9206.user.auth.api.dto.RegistrationResponse;
 import github.salex9206.user.auth.api.dto.TokenRequest;
 import github.salex9206.user.auth.api.dto.TokenResponse;
 import github.salex9206.user.auth.service.TokenService;
-import github.salex9206.user.auth.service.UserRegistrationService;
+import github.salex9206.user.auth.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Authentication", description = "Аутентификация и выдача токенов")
 public class AuthController {
     private final TokenService tokenService;
-    private final UserRegistrationService userRegistrationService;
+    private final UserService userService;
 
     @Operation(
             summary = "Получить JWT по логину и паролю",
@@ -61,7 +61,7 @@ public class AuthController {
     })
     @PostMapping("/api/auth/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegistrationRequest registrationRequest) {
-        RegistrationResponse resp = userRegistrationService.register(registrationRequest);
+        RegistrationResponse resp = userService.register(registrationRequest);
         return new ResponseEntity<>(resp, HttpStatus.CREATED);
     }
 }
