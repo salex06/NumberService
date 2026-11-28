@@ -46,8 +46,8 @@ function verdictInfo(v) {
 /* ---------- Рендер одного элемента ---------- */
 
 function renderItem(item, type) {
-  const [vLabel, vClass] = verdictInfo(item.verdict);
-  const avg = Number(item.averageRating) || 0;
+  const [vLabel, vClass] = verdictInfo(item.scoreInfo.verdict);
+  const avg = Number(item.commonInfo.averageRating) || 0;
   const avgText = avg > 0 ? avg.toFixed(1) : '0';
   const myRating = item.myRating ? `<span class="my-rating">Моя оценка: ${item.myRating}</span>` : '';
   const tagsHtml = (item.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
@@ -66,7 +66,7 @@ function renderItem(item, type) {
   return `
     <article class="list-item">
       <div class="item-head">
-        <a href="number.html?id=${item.numberId}" class="e164">${escapeHtml(item.e164)}</a>
+        <a href="number.html?id=${item.numberId}" class="e164">${escapeHtml(item.commonInfo.e164)}</a>
         <span class="rating ${ratingClass(avg)}" title="Средняя оценка">${avgText}</span>
         ${myRating}
         <span class="verdict ${vClass}">${vLabel}</span>
@@ -106,7 +106,7 @@ async function loadList(url, containerId, countId, type) {
   const count = document.getElementById(countId);
   if (!resp.ok) { box.innerHTML = '<div class="empty">Не удалось загрузить</div>'; return; }
   const data = await resp.json();
-  const items = data.items || data || [];
+  const items = data.items || data.numbers || data || [];
   count.textContent = items.length;
   box.innerHTML = items.length
     ? items.map(i => renderItem(i, type)).join('')
@@ -217,6 +217,6 @@ document.addEventListener('click', async e => {
 /* ---------- Init ---------- */
 
 loadProfile();
-loadList('/api/numbers/by-user/{id}',  'numbersList',  'numbersCount',  'number');
-loadList('/api/numbers/ratings/by-user/{id}',  'ratingsList',  'ratingsCount',  'rating');
-loadList('/api/comments/by-user/{id}', 'commentsList', 'commentsCount', 'comment');
+loadList('/api/numbers/by-user',  'numbersList',  'numbersCount',  'number');
+loadList('/api/numbers/ratings/by-user',  'ratingsList',  'ratingsCount',  'rating');
+loadList('/api/comments/by-user', 'commentsList', 'commentsCount', 'comment');

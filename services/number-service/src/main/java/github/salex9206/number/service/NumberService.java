@@ -3,13 +3,16 @@ package github.salex9206.number.service;
 import github.salex9206.number.api.dto.*;
 import github.salex9206.number.domain.ParsedNumber;
 import github.salex9206.number.domain.PhoneNumber;
+import github.salex9206.number.domain.PhoneNumberRating;
 import github.salex9206.number.domain.enums.VerdictStatus;
 import github.salex9206.number.exception.NumberNotFoundException;
+import github.salex9206.number.repository.PhoneNumberRatingRepository;
 import github.salex9206.number.repository.PhoneNumberRepository;
 import github.salex9206.number.utils.PhoneNumberNormalizer;
 import github.salex9206.number.utils.converter.NumberDetailsConverter;
 import github.salex9206.shared.auth.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -20,8 +23,10 @@ import java.util.function.Supplier;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class NumberService {
     private final PhoneNumberRepository phoneNumberRepository;
+    private final PhoneNumberRatingRepository phoneNumberRatingRepository;
     private final PhoneNumberNormalizer phoneNumberNormalizer;
 
     private final TransactionTemplate transactionTemplate;
@@ -40,9 +45,46 @@ public class NumberService {
                 .build();
     }
 
+    public GetAllNumbersResult getRatedByUserNumbers(UUID userId) {
+        var rates = phoneNumberRatingRepository.findByUserId(userId);
+
+        List<NumberDetails> details = rates
+                .stream()
+                .map(rate -> {
+                    UUID numberId = rate.getNumberId();
+                    var number = phoneNumberRepository.findById(numberId).orElseThrow(
+                            () -> new NumberNotFoundException("Номер не найден")
+                    );
+                    return NumberDetailsConverter.toDetails(number);
+                })
+                .toList();
+
+        return GetAllNumbersResult.builder()
+                .numberCount(details.size())
+                .numbers(details)
+                .build();
+    }
+
+    public GetAllNumbersResult getNumbersByUser(UUID userId) {
+        var numbers = phoneNumberRepository.findAllByCreatedByAndStatusNotIn(
+                userId,  List.of(PhoneNumber.NumberStatus.DELETED)
+        );
+
+        List<NumberDetails> details = new ArrayList<>();
+        numbers.forEach(number -> {
+            details.add(NumberDetailsConverter.toDetails(number));
+        });
+
+        return GetAllNumbersResult.builder()
+                .numberCount(details.size())
+                .numbers(details)
+                .build();
+    }
+
     public AddNumberResult addNumber(AddNumberRequest request, UserPrincipal principal) {
         ParsedNumber parsed = phoneNumberNormalizer.normalize(request.rawInput());
 
+        log.info("addNumber - parsed");
         var existing = phoneNumberRepository.findByE164NumberAndStatusNot(parsed.getE164(), PhoneNumber.NumberStatus.DELETED);
         if (existing.isPresent()) {
             // TODO: return existing entry

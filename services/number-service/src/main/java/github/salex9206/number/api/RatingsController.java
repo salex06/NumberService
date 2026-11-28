@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 public class RatingsController {
     private final RatingsService ratingsService;
 
+
     @GetMapping("/api/numbers/{id}/ratings/stats")
     public ResponseEntity<?> getStat(@PathVariable("id") String numberId,
                                      @AuthenticationPrincipal UserPrincipal principal) {

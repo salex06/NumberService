@@ -3,14 +3,120 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Главная</title>
+    <title>Главная — Phone Score</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main class="container">
     <h1>Главная</h1>
-    <!-- TODO: содержимое страницы -->
+
+    <!-- MAIN-1: поиск, сортировка, MAIN-2: добавление -->
+    <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="Поиск по номеру…"
+               autocomplete="off">
+        <select id="sortSelect">
+            <option value="score:desc">Сначала подозрительные</option>
+            <option value="score:asc">Сначала надёжные</option>
+            <option value="updatedAt:desc">Недавно обновлённые</option>
+        </select>
+        <button type="button" id="searchBtn" class="btn btn-primary">Найти</button>
+        <button type="button" id="addNumberBtn" class="btn btn-outline">Добавить номер</button>
+    </div>
+
+    <div class="main-layout">
+        <!-- MAIN-1: фильтры -->
+        <aside class="filters">
+            <fieldset class="filter">
+                <legend>Вердикт</legend>
+                <label><input type="checkbox" name="verdict" value="SUSPICIOUS"> Подозрительный</label>
+                <label><input type="checkbox" name="verdict" value="NEUTRAL"> Нейтральный</label>
+                <label><input type="checkbox" name="verdict" value="TRUSTED"> Полезный</label>
+                <label><input type="checkbox" name="verdict" value="UNKNOWN"> Неизвестно</label>
+            </fieldset>
+
+            <fieldset class="filter">
+                <legend>Оценка</legend>
+                <div class="slider-row">
+                    <span>от</span>
+                    <input type="range" id="ratingMin" min="0" max="5" step="0.5" value="0">
+                    <output id="ratingMinVal">0</output>
+                </div>
+                <div class="slider-row">
+                    <span>до</span>
+                    <input type="range" id="ratingMax" min="0" max="5" step="0.5" value="5">
+                    <output id="ratingMaxVal">5</output>
+                </div>
+            </fieldset>
+
+            <fieldset class="filter">
+                <legend>Тип номера</legend>
+                <label><input type="checkbox" name="type" value="MOBILE"> Мобильный</label>
+                <label><input type="checkbox" name="type" value="VOIP"> VoIP</label>
+                <label><input type="checkbox" name="type" value="FIXED"> Стационарный</label>
+                <label title="Оплачивается получателем">
+                    <input type="checkbox" name="type" value="TOLL_FREE"> Toll free
+                </label>
+                <label title="Повышенная плата за вызов">
+                    <input type="checkbox" name="type" value="PREMIUM"> Премиум
+                </label>
+                <label title="Сервисные номера, например, 900">
+                    <input type="checkbox" name="type" value="SHORT_CODE"> Short code
+                </label>
+            </fieldset>
+
+            <fieldset class="filter">
+                <legend>Страна</legend>
+                <select id="countrySelect">
+                    <option value="">Все страны</option>
+                    <option value="RU">Россия</option>
+                    <option value="BY">Беларусь</option>
+                    <option value="GE">Грузия</option>
+                    <option value="US">США</option>
+                    <option value="DE">Германия</option>
+                    <option value="FR">Франция</option>
+                    <option value="GB">Великобритания</option>
+                    <option value="JP">Япония</option>
+                    <option value="CN">Китай</option>
+                    <option value="BR">Бразилия</option>
+                    <option value="IN">Индия</option>
+                    <option value="TR">Турция</option>
+                </select>
+            </fieldset>
+
+            <fieldset class="filter">
+                <legend>Теги</legend>
+                <select id="tagsSelect" multiple size="6"></select>
+            </fieldset>
+        </aside>
+
+        <!-- MAIN-1: список карточек -->
+        <section class="numbers">
+            <div id="numbersList" class="cards">
+                <div class="empty">Загрузка…</div>
+            </div>
+            <button type="button" id="loadMoreBtn" class="btn btn-outline" hidden>Загрузить ещё</button>
+        </section>
+    </div>
 </main>
+
+<!-- MAIN-2: диалог добавления -->
+<dialog id="addNumberDialog">
+    <form method="dialog" id="addNumberForm" class="dialog-body">
+        <h2>Добавить номер</h2>
+        <div class="field">
+            <label for="newNumber">Номер телефона (E.164 или национальный формат)</label>
+            <input id="newNumber" type="tel" required placeholder="+7 916 123-45-67"
+                   autocomplete="off">
+        </div>
+        <div id="addNumberStatus" class="add-status" hidden></div>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" data-close>Закрыть</button>
+            <button type="submit" class="btn btn-primary" id="addNumberSubmit">Добавить</button>
+        </div>
+    </form>
+</dialog>
+
 <script src="app.js"></script>
+<script src="index.js"></script>
 </body>
 </html>
