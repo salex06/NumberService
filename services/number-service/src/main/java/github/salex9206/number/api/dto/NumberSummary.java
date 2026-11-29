@@ -9,17 +9,17 @@ public record NumberSummary(
     String id,
     String e164,
     String numberType,
-    String regionCode,
     String countryCode,
+    String regionCode,
     String currentCarrier,
+    String createdBy,
+    String createdAt,
     String verdict,
-    int score,
+
     double averageRating,
     int ratingCount,
-    int commentCount,
-    List<String> tags,
-    String lastHlrCheckAt,
-    String createdAt,
-    String updatedAt
+    int myRating,
+
+    List<String> tags
 )
 { }

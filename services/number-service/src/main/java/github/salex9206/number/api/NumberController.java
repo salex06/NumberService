@@ -1,9 +1,6 @@
 package github.salex9206.number.api;
 
-import github.salex9206.number.api.dto.AddNumberRequest;
-import github.salex9206.number.api.dto.AddNumberResult;
-import github.salex9206.number.api.dto.GetAllNumbersResult;
-import github.salex9206.number.api.dto.GetSingleNumberResult;
+import github.salex9206.number.api.dto.*;
 import github.salex9206.number.service.NumberService;
 import github.salex9206.shared.auth.principal.UserPrincipal;
 import jakarta.validation.Valid;
@@ -14,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequiredArgsConstructor
 @Slf4j
@@ -23,6 +22,15 @@ public class NumberController {
     @GetMapping("/api/numbers")
     public ResponseEntity<?> getAll() {
         GetAllNumbersResult result = numberService.getAllNumbers();
+
+        return new ResponseEntity<>(result, HttpStatus.OK);
+    }
+
+    @GetMapping("/api/numbers/{numberId}")
+    public ResponseEntity<?> getById(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID numberId) {
+        NumberDetails result = numberService.getNumberById(principal.userId(), numberId);
 
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
