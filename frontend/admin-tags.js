@@ -42,7 +42,7 @@ async function loadTags() {
   document.getElementById('tagsError').hidden = true;
 
   try {
-    const resp = await fetch('/api/v1/tags', { headers: authHeaders() });
+    const resp = await fetch('/api/tags', { headers: authHeaders() });
     if (!resp.ok) throw new Error();
     const data = await resp.json();
     tags = data.items || data || [];
@@ -93,14 +93,14 @@ document.getElementById('addTagForm').addEventListener('submit', async (e) => {
   const weight = Number(document.getElementById('addTagWeight').value);
 
   if (!label) { errBox.textContent = 'Введите название'; errBox.hidden = false; return; }
-  if (!(weight >= 1 && weight <= 50)) {
-    errBox.textContent = 'Вес должен быть от 1 до 50'; errBox.hidden = false; return;
+  if (!(weight >= 0 && weight <= 50)) {
+    errBox.textContent = 'Вес должен быть от 0 до 50'; errBox.hidden = false; return;
   }
 
   const code = toCode(label);
   if (!code) { errBox.textContent = 'Не удалось сгенерировать код из названия'; errBox.hidden = false; return; }
 
-  const resp = await fetch('/api/v1/admin/tags', {
+  const resp = await fetch('/api/tags/admin', {
     method: 'POST',
     headers: jsonHeaders(),
     body: JSON.stringify({ code, label, weight }),
@@ -144,11 +144,11 @@ document.getElementById('editTagForm').addEventListener('submit', async (e) => {
   const weight = Number(document.getElementById('editTagWeight').value);
 
   if (!label) { errBox.textContent = 'Введите название'; errBox.hidden = false; return; }
-  if (!(weight >= 1 && weight <= 50)) {
-    errBox.textContent = 'Вес должен быть от 1 до 50'; errBox.hidden = false; return;
+  if (!(weight >= 0 && weight <= 50)) {
+    errBox.textContent = 'Вес должен быть от 0 до 50'; errBox.hidden = false; return;
   }
 
-  const resp = await fetch(`/api/v1/admin/tags/${encodeURIComponent(editingTagId)}`, {
+  const resp = await fetch(`/api/tags/${encodeURIComponent(editingTagId)}/admin`, {
     method: 'PUT',
     headers: jsonHeaders(),
     body: JSON.stringify({ label, weight }),
@@ -178,7 +178,7 @@ document.getElementById('tagsBody').addEventListener('click', async (e) => {
 
     btn.disabled = true;
     try {
-      const resp = await fetch(`/api/v1/admin/tags/${encodeURIComponent(id)}`, {
+      const resp = await fetch(`/api/tags/${encodeURIComponent(id)}/admin`, {
         method: 'DELETE', headers: authHeaders(),
       });
       if (resp.status === 403) { showToast('Недостаточно прав', 'error'); return; }
@@ -196,12 +196,12 @@ document.querySelectorAll('dialog [data-close]').forEach(b =>
   b.addEventListener('click', () => b.closest('dialog').close()));
 
 /* ---------- MOCK (удалить после подключения бэкенда) ---------- */
-const MOCK_TAGS = [
-  { id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', code: 'SPAM',         label: 'Спам',           weight: 30 },
-  { id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', code: 'FRAUD',        label: 'Мошенничество',  weight: 50 },
-  { id: 'cccccccc-cccc-cccc-cccc-cccccccccccc', code: 'TELEMARKETER', label: 'Реклама',        weight: 20 },
-  { id: 'dddddddd-dddd-dddd-dddd-dddddddddddd', code: 'BANK',         label: 'Банк',           weight: 0 },
-];
+//const MOCK_TAGS = [
+//  { id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', code: 'SPAM',         label: 'Спам',           weight: 30 },
+//  { id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', code: 'FRAUD',        label: 'Мошенничество',  weight: 50 },
+//  { id: 'cccccccc-cccc-cccc-cccc-cccccccccccc', code: 'TELEMARKETER', label: 'Реклама',        weight: 20 },
+//  { id: 'dddddddd-dddd-dddd-dddd-dddddddddddd', code: 'BANK',         label: 'Банк',           weight: 0 },
+//];
 
 /* ---------- Init ---------- */
 loadTags();

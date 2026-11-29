@@ -127,7 +127,7 @@ function renderNumber() {
   document.getElementById('fullReportBtn').hidden = !isAdmin();
 
   // TAG-1: теги
-  renderTags(n.tags || []);
+  renderTags(n.commonInfo.tags || []);
 
   // NUM-1: кнопки
   document.getElementById('refreshHlrBtn').hidden = !isModerator();
@@ -152,7 +152,7 @@ function renderTags(codes) {
 
 async function loadTagsCatalog() {
   try {
-    const resp = await fetch('/api/tags');
+    const resp = await fetch('/api/tags', { headers: jsonHeaders() });
     if (!resp.ok) throw new Error();
     const data = await resp.json();
     allTags = data.items || data;

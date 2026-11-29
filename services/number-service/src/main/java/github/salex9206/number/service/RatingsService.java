@@ -92,7 +92,7 @@ public class RatingsService {
         // TODO: transactional outbox number.rating.changed
 
         return new GetSingleNumberResult(
-                NumberDetailsConverter.toDetails(number)
+                NumberDetailsConverter.toDetails(number, List.of())
         );
     }
 

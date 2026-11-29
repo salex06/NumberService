@@ -1,0 +1,5 @@
+ALTER TABLE tags
+DROP CONSTRAINT chk_tag_weight;
+
+ALTER TABLE tags
+ADD CONSTRAINT chk_tag_weight CHECK (weight BETWEEN 0 AND 50);

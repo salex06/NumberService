@@ -6,6 +6,7 @@ import github.salex9206.number.domain.PhoneNumber;
 import github.salex9206.number.domain.PhoneNumberRating;
 import github.salex9206.number.domain.enums.VerdictStatus;
 import github.salex9206.number.exception.NumberNotFoundException;
+import github.salex9206.number.repository.NumberTagRepository;
 import github.salex9206.number.repository.PhoneNumberRatingRepository;
 import github.salex9206.number.repository.PhoneNumberRepository;
 import github.salex9206.number.utils.PhoneNumberNormalizer;
@@ -29,6 +30,7 @@ public class NumberService {
     private final PhoneNumberRepository phoneNumberRepository;
     private final PhoneNumberRatingRepository phoneNumberRatingRepository;
     private final PhoneNumberNormalizer phoneNumberNormalizer;
+    private final NumberTagRepository numberTagRepository;
 
     private final TransactionTemplate transactionTemplate;
 
@@ -37,7 +39,10 @@ public class NumberService {
 
         List<NumberDetails> details = new ArrayList<>();
         numbers.forEach(number -> {
-            details.add(NumberDetailsConverter.toDetails(number));
+            details.add(NumberDetailsConverter.toDetails(
+                    number,
+                    numberTagRepository.findTagLabelsByNumberId(number.getId())
+            ));
         });
 
         return GetAllNumbersResult.builder()
@@ -56,7 +61,10 @@ public class NumberService {
                     var number = phoneNumberRepository.findById(numberId).orElseThrow(
                             () -> new NumberNotFoundException("Номер не найден")
                     );
-                    return NumberDetailsConverter.toDetails(number);
+                    return NumberDetailsConverter.toDetails(
+                            number,
+                            numberTagRepository.findTagLabelsByNumberId(number.getId())
+                    );
                 })
                 .toList();
 
@@ -73,7 +81,10 @@ public class NumberService {
 
         List<NumberDetails> details = new ArrayList<>();
         numbers.forEach(number -> {
-            details.add(NumberDetailsConverter.toDetails(number));
+            details.add(NumberDetailsConverter.toDetails(
+                    number,
+                    numberTagRepository.findTagLabelsByNumberId(number.getId())
+            ));
         });
 
         return GetAllNumbersResult.builder()
@@ -121,7 +132,7 @@ public class NumberService {
         // TODO: hlr update
 
 
-        return AddNumberResult.created(NumberDetailsConverter.toDetails(created));
+        return AddNumberResult.created(NumberDetailsConverter.toDetails(created, List.of()));
     }
 
     public GetSingleNumberResult getNumberByE164(String e164) {
@@ -131,7 +142,10 @@ public class NumberService {
                 )
         );
 
-        return new GetSingleNumberResult(NumberDetailsConverter.toDetails(phoneNumber));
+        return new GetSingleNumberResult(NumberDetailsConverter.toDetails(
+                phoneNumber,
+                numberTagRepository.findTagLabelsByNumberId(phoneNumber.getId())
+        ));
     }
 
     public void softDeleteById(String id) {
@@ -174,6 +188,7 @@ public class NumberService {
                 .averageRating(phone.getRatingsCount() == 0 ? 0 : 1.0 * phone.getRatingSum() / phone.getRatingsCount())
                 .ratingCount(phone.getRatingsCount())
                 .myRating(myRating.isPresent() ? myRating.get().getScore() : 0)
+                .tags(numberTagRepository.findTagLabelsByNumberId(numberId))
                 .build();
 
         var hlr = HlrInfo.builder()

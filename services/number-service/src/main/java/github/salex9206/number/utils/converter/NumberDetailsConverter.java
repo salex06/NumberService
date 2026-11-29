@@ -9,7 +9,7 @@ import github.salex9206.number.domain.PhoneNumber;
 import java.util.List;
 
 public class NumberDetailsConverter {
-    public static NumberDetails toDetails(PhoneNumber n) {
+    public static NumberDetails toDetails(PhoneNumber n, List<String> tags) {
         HlrInfo hlrInfo = null; // todo
 
         ScoreInfo scoreInfo = ScoreInfo.builder()
@@ -25,7 +25,7 @@ public class NumberDetailsConverter {
                 .verdict(n.getCurrentVerdict().toString())
                 .averageRating(n.getRatingsCount() == 0 ? 0 : 1.0 * n.getRatingSum() / n.getRatingsCount())
                 .ratingCount(n.getRatingsCount())
-                .tags(List.of())
+                .tags(tags)
                 .createdAt(n.getCreatedAt() == null ? null : n.getCreatedAt().toString())
                 .build();
 
