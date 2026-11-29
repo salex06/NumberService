@@ -39,3 +39,4 @@ build/
 ### temp files ###
 **/old/**
 /amplicode.xml
+/.aiforopenide/

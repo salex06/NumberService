@@ -23,12 +23,16 @@ public class UserPrincipalConverter {
             // extract data
             UUID userId = UUID.fromString(Objects.requireNonNull(jwt.getSubject()));
             String username = jwt.getClaimAsString("username");
+            String displayName = jwt.getClaimAsString("displayName");
+            String avatarUrl = jwt.getClaimAsString("avatarUrl");
             List<String> roles = jwt.getClaimAsStringList("roles");
 
             // create user principal
             UserPrincipal principal = new UserPrincipal(
                     userId,
                     username,
+                    displayName,
+                    avatarUrl,
                     roles != null ? Set.copyOf(roles) : Set.of()
             );
 

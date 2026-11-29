@@ -37,36 +37,49 @@ function ratingClass(v) {
 function verdictInfo(v) {
   return ({
     SUSPICIOUS: ['Подозрительный', 'v-suspicious'],
-    NEUTRAL:    ['Обычный',       'v-neutral'],
-    TRUSTED:    ['Надёжный',      'v-trusted'],
-    UNKNOWN:    ['—',             'v-unknown'],
+    NEUTRAL:    ['Обычный',        'v-neutral'],
+    TRUSTED:    ['Надёжный',       'v-trusted'],
+    UNKNOWN:    ['—',              'v-unknown'],
   })[v] || ['—', 'v-unknown'];
 }
 
 /* ---------- Рендер одного элемента ---------- */
 
 function renderItem(item, type) {
-  const [vLabel, vClass] = verdictInfo(item.scoreInfo.verdict);
-  const avg = Number(item.commonInfo.averageRating) || 0;
+  const [vLabel, vClass] = verdictInfo(item.scoreInfo?.verdict);
+  const avg = item.commonInfo ? Number(item.commonInfo.averageRating || 0) : 0;
   const avgText = avg > 0 ? avg.toFixed(1) : '0';
-  const myRating = item.myRating ? `<span class="my-rating">Моя оценка: ${item.myRating}</span>` : '';
-  const tagsHtml = (item.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+  const myRating = item.myRating
+    ? `<span class="my-rating">Моя оценка: ${item.myRating}</span>` : '';
+  const tagsHtml = (item.tags || [])
+    .map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+
+  // Текст комментария — только для типа 'comment'
   const commentHtml = type === 'comment'
     ? `<p class="comment-text">${escapeHtml(item.text)}</p>` : '';
 
+  let hrefHtml = '';
   let actionHtml = '';
+
   if (type === 'number') {
+    hrefHtml = `<a href="number.html?id=${item.commonInfo.id}" class="e164">${escapeHtml(item.commonInfo.e164)}</a>`;
     actionHtml = `<button class="btn btn-outline btn-sm" data-action="delete-number" data-id="${item.numberId}">Удалить номер</button>`;
   } else if (type === 'rating') {
+    hrefHtml = `<a href="number.html?id=${item.commonInfo.id}" class="e164">${escapeHtml(item.commonInfo.e164)}</a>`;
     actionHtml = `<button class="btn btn-outline btn-sm" data-action="delete-rating" data-id="${item.numberId}">Удалить оценку</button>`;
   } else if (type === 'comment') {
+    // У комментария нет commonInfo по умолчанию — enrichComments его добивает.
+    // Если номер недоступен (soft-deleted / запрос упал) — показываем numberId серым.
+    hrefHtml = item.commonInfo
+      ? `<a href="number.html?id=${item.commonInfo.id}" class="e164">${escapeHtml(item.commonInfo.e164)}</a>`
+      : `<span class="e164 muted" title="Номер недоступен">${escapeHtml(item.numberId || '—')}</span>`;
     actionHtml = `<button class="btn btn-outline btn-sm" data-action="delete-comment" data-id="${item.commentId}">Удалить комментарий</button>`;
   }
 
   return `
     <article class="list-item">
       <div class="item-head">
-        <a href="number.html?id=${item.commonInfo.id}" class="e164">${escapeHtml(item.commonInfo.e164)}</a>
+        ${hrefHtml}
         <span class="rating ${ratingClass(avg)}" title="Средняя оценка">${avgText}</span>
         ${myRating}
         <span class="verdict ${vClass}">${vLabel}</span>
@@ -75,6 +88,41 @@ function renderItem(item, type) {
       ${commentHtml}
       ${actionHtml ? `<div class="item-actions">${actionHtml}</div>` : ''}
     </article>`;
+}
+
+/* ---------- Обогащение комментариев данными номера ---------- */
+
+/**
+ * CommentResponse содержит только numberId. Дотягиваем данные номера
+ * (e164, averageRating, verdict, myRating, tags) индивидуальными запросами.
+ * Уникальные numberId — дедупликация, чтобы не дёргать один и тот же номер N раз.
+ * Если номер недоступен (soft-deleted / 404 / сеть) — commonInfo = null,
+ * и renderItem покажет numberId как fallback.
+ */
+async function enrichComments(comments) {
+  const ids = [...new Set(comments.map(c => c.numberId).filter(Boolean))];
+  const map = new Map();
+
+  await Promise.all(ids.map(async id => {
+    try {
+      const r = await fetch(`/api/numbers/${encodeURIComponent(id)}`, {
+        headers: authHeaders(),
+      });
+      if (r.ok) map.set(id, await r.json());
+    } catch { /* номер удалён/недоступен — fallback на numberId */ }
+  }));
+
+  return comments.map(c => {
+    const n = map.get(c.numberId);
+    return {
+      ...c,
+      commentId: c.commentId || c.id,
+      commonInfo: n ? { id: n.commonInfo.id, e164: n.commonInfo.e164, averageRating: n.commonInfo.averageRating } : null,
+      scoreInfo:  n ? { verdict: n.scoreInfo.verdict } : null,
+      myRating:   n?.commonInfo.myRating ?? null,
+      tags:       n?.commonInfo.tags || [],
+    };
+  });
 }
 
 /* ---------- Загрузка профиля и списков ---------- */
@@ -105,8 +153,14 @@ async function loadList(url, containerId, countId, type) {
   const box = document.getElementById(containerId);
   const count = document.getElementById(countId);
   if (!resp.ok) { box.innerHTML = '<div class="empty">Не удалось загрузить</div>'; return; }
+
   const data = await resp.json();
-  const items = data.items || data.numbers || data || [];
+  let items = data.items || data.numbers || data || [];
+
+  if (type === 'comment') {
+    items = await enrichComments(items);
+  }
+
   count.textContent = items.length;
   box.innerHTML = items.length
     ? items.map(i => renderItem(i, type)).join('')
@@ -217,6 +271,6 @@ document.addEventListener('click', async e => {
 /* ---------- Init ---------- */
 
 loadProfile();
-loadList('/api/numbers/by-user',  'numbersList',  'numbersCount',  'number');
-loadList('/api/numbers/ratings/by-user',  'ratingsList',  'ratingsCount',  'rating');
-loadList('/api/comments/by-user', 'commentsList', 'commentsCount', 'comment');
+loadList('/api/numbers/by-user',         'numbersList',  'numbersCount',  'number');
+loadList('/api/numbers/ratings/by-user', 'ratingsList',  'ratingsCount',  'rating');
+loadList('/api/comments/by-user',        'commentsList', 'commentsCount', 'comment');

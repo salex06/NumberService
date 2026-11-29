@@ -4,6 +4,7 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
 
 COPY pom.xml .
+COPY services/comment-service/pom.xml services/comment-service/pom.xml
 COPY services/number-service/pom.xml services/number-service/pom.xml
 COPY services/user-service/pom.xml services/user-service/pom.xml
 COPY platform/pom.xml platform/pom.xml

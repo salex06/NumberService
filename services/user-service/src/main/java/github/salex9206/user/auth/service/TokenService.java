@@ -6,6 +6,7 @@ import github.salex9206.user.auth.api.dto.TokenResponse;
 import github.salex9206.user.auth.repository.UserRepository;
 import github.salex9206.user.auth.security.JwtService;
 import github.salex9206.user.shared.IProfileFacade;
+import github.salex9206.user.shared.UserProfileShared;
 import lombok.RequiredArgsConstructor;
 import org.apache.catalina.Role;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -35,6 +36,8 @@ public class TokenService {
 
         Map<String, Object> claims = new HashMap<>();
         claims.put("username", user.getUsername());
+        claims.put("displayName", userProfile.map(UserProfileShared::getDisplayName).orElse(""));
+        claims.put("avatarUrl", userProfile.map(UserProfileShared::getAvatarUrl).orElse(""));
         claims.put("roles", List.of());
         // TODO: claims.put("roles", user.getRoles().stream().map(Role::getName).toList());
 

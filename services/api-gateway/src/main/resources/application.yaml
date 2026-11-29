@@ -35,7 +35,10 @@ spring:
               filters:
                 - StripPrefix=1
 
-
+            - id: comment-service-api
+              uri: http://comment-service:${COMMENT_SERVICE_PORT:-8080}
+              predicates:
+                - Path=/api/comments,/api/comments/**
 
 app:
   jwt:
