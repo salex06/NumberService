@@ -41,8 +41,8 @@
             <input type="text" id="addTagName" maxlength="100" required>
         </div>
         <div class="field">
-            <label for="addTagWeight">Вес (1–50)</label>
-            <input type="number" id="addTagWeight" min="1" max="50" step="1" value="10" required>
+            <label for="addTagWeight">Вес (0–50)</label>
+            <input type="number" id="addTagWeight" min="0" max="50" step="1" value="10" required>
         </div>
         <p class="hint">Код тега будет сгенерирован из названия (например, «Спам» → <code>SPAM</code>).</p>
         <div id="addTagError" class="form-error" hidden></div>
@@ -66,8 +66,8 @@
             <input type="text" id="editTagName" maxlength="100" required>
         </div>
         <div class="field">
-            <label for="editTagWeight">Вес (1–50)</label>
-            <input type="number" id="editTagWeight" min="1" max="50" step="1" required>
+            <label for="editTagWeight">Вес (0–50)</label>
+            <input type="number" id="editTagWeight" min="0" max="50" step="1" required>
         </div>
         <div id="editTagError" class="form-error" hidden></div>
         <div class="dialog-actions">
