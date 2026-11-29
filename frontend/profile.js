@@ -66,7 +66,7 @@ function renderItem(item, type) {
   return `
     <article class="list-item">
       <div class="item-head">
-        <a href="number.html?id=${item.numberId}" class="e164">${escapeHtml(item.commonInfo.e164)}</a>
+        <a href="number.html?id=${item.commonInfo.id}" class="e164">${escapeHtml(item.commonInfo.e164)}</a>
         <span class="rating ${ratingClass(avg)}" title="Средняя оценка">${avgText}</span>
         ${myRating}
         <span class="verdict ${vClass}">${vLabel}</span>

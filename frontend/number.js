@@ -62,7 +62,7 @@ if (!numberId) { location.href = 'index.html'; }
 /* ---------- Загрузка номера ---------- */
 
 async function loadNumber() {
-  const resp = await fetch(`/api/v1/numbers/${encodeURIComponent(numberId)}`, { headers: authHeaders() });
+  const resp = await fetch(`/api/numbers/${encodeURIComponent(numberId)}`, { headers: authHeaders() });
   if (!resp.ok) {
     document.getElementById('loading').textContent = 'Номер не найден';
     return;
@@ -152,7 +152,7 @@ function renderTags(codes) {
 
 async function loadTagsCatalog() {
   try {
-    const resp = await fetch('/api/v1/tags');
+    const resp = await fetch('/api/tags');
     if (!resp.ok) throw new Error();
     const data = await resp.json();
     allTags = data.items || data;
@@ -171,7 +171,7 @@ async function loadTagsCatalog() {
 /* ---------- Комментарии ---------- */
 
 async function loadComments() {
-  const url = `/api/v1/numbers/${encodeURIComponent(numberId)}/comments?sort=${commentsSort}&page=0&size=50`;
+  const url = `/api/comments/by-number/${encodeURIComponent(numberId)}?sort=${commentsSort}&page=0&size=50`;
   const box = document.getElementById('commentsList');
   try {
     const resp = await fetch(url, { headers: authHeaders() });
@@ -231,7 +231,7 @@ document.getElementById('saveRatingBtn').addEventListener('click', async () => {
   const opts = { method, headers: jsonHeaders() };
   if (body) opts.body = body;
 
-  const resp = await fetch(`/api/v1/numbers/${encodeURIComponent(numberId)}/ratings/me`, opts);
+  const resp = await fetch(`/api/numbers/${encodeURIComponent(numberId)}/ratings/me`, opts);
   if (!resp.ok) { showToast('Не удалось сохранить оценку', 'error'); return; }
 
   showToast('Оценка сохранена', 'success');
@@ -241,7 +241,7 @@ document.getElementById('saveRatingBtn').addEventListener('click', async () => {
 /* ---------- SCR-3: подробный отчёт ---------- */
 
 document.getElementById('fullReportBtn').addEventListener('click', async () => {
-  const resp = await fetch(`/api/v1/numbers/${encodeURIComponent(numberId)}/ratings?page=0&size=200`, { headers: authHeaders() });
+  const resp = await fetch(`/api/numbers/${encodeURIComponent(numberId)}/ratings?page=0&size=200`, { headers: authHeaders() });
   if (!resp.ok) { showToast('Не удалось загрузить отчёт', 'error'); return; }
   const data = await resp.json();
   const items = data.items || data;
@@ -265,7 +265,7 @@ document.getElementById('editTagsBtn').addEventListener('click', () => {
 document.getElementById('tagsForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const codes = [...document.getElementById('tagsSelect').selectedOptions].map(o => o.value);
-  const resp = await fetch(`/api/v1/numbers/${encodeURIComponent(numberId)}/tags`, {
+  const resp = await fetch(`/api/numbers/${encodeURIComponent(numberId)}/tags`, {
     method: 'PUT', headers: jsonHeaders(), body: JSON.stringify({ codes }),
   });
   if (!resp.ok) { showToast('Не удалось сохранить теги', 'error'); return; }
@@ -281,7 +281,7 @@ document.getElementById('refreshHlrBtn').addEventListener('click', async () => {
   btn.disabled = true;
   btn.textContent = 'Обновление…';
   try {
-    const resp = await fetch(`/api/v1/numbers/${encodeURIComponent(numberId)}/hlr-refresh`, {
+    const resp = await fetch(`/api/numbers/${encodeURIComponent(numberId)}/hlr-refresh`, {
       method: 'POST', headers: authHeaders(),
     });
     if (resp.status === 429) { showToast('Слишком часто. Повторите позже', 'error'); return; }
@@ -308,8 +308,8 @@ document.getElementById('deleteNumberForm').addEventListener('submit', async (e)
   const purge = isAdmin() && document.getElementById('purgeCheckbox').checked;
 
   const url = purge
-    ? `/api/v1/admin/numbers/${encodeURIComponent(numberId)}/purge`
-    : `/api/v1/numbers/${encodeURIComponent(numberId)}`;
+    ? `/api/admin/numbers/${encodeURIComponent(numberId)}/purge`
+    : `/api/numbers/${encodeURIComponent(numberId)}`;
   const method = purge ? 'DELETE' : 'DELETE';
 
   const resp = await fetch(url, {
@@ -364,8 +364,8 @@ document.getElementById('commentForm').addEventListener('submit', async (e) => {
   if (!text) return;
 
   const url = editingCommentId
-    ? `/api/v1/comments/${encodeURIComponent(editingCommentId)}`
-    : `/api/v1/numbers/${encodeURIComponent(numberId)}/comments`;
+    ? `/api/comments/${encodeURIComponent(editingCommentId)}`
+    : `/api/numbers/${encodeURIComponent(numberId)}/comments`; // Другой эндпоинт
   const method = editingCommentId ? 'PUT' : 'POST';
 
   const resp = await fetch(url, { method, headers: jsonHeaders(), body: JSON.stringify({ text }) });
@@ -379,7 +379,7 @@ document.getElementById('commentForm').addEventListener('submit', async (e) => {
 document.getElementById('deleteCommentForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!pendingDeleteCommentId) return;
-  const resp = await fetch(`/api/v1/comments/${encodeURIComponent(pendingDeleteCommentId)}`, {
+  const resp = await fetch(`/api/comments/${encodeURIComponent(pendingDeleteCommentId)}`, {
     method: 'DELETE', headers: authHeaders(),
   });
   if (!resp.ok && resp.status !== 204) { showToast('Не удалось удалить', 'error'); return; }

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -152,5 +153,53 @@ public class NumberService {
         // Update phone number
         phoneNumber.setStatus(PhoneNumber.NumberStatus.DELETED);
         phoneNumberRepository.save(phoneNumber);
+    }
+
+    public NumberDetails getNumberById(UUID currentUserId, UUID numberId) {
+        var phone = phoneNumberRepository.findById(numberId).orElseThrow(
+                () -> new NumberNotFoundException("Номер не найден")
+        );
+
+        var myRating = phoneNumberRatingRepository.findByUserIdAndNumberId(currentUserId, numberId);
+
+        var commonInfo = NumberSummary.builder()
+                .id(numberId.toString())
+                .e164(phone.getE164Number())
+                .numberType(phone.getNumberType().toString())
+                .countryCode(phone.getCountryCode())
+                .regionCode(phone.getRegionCode())
+                .createdBy(phone.getCreatedBy().toString())
+                .createdAt(phone.getCreatedAt().toString())
+                .verdict(phone.getCurrentVerdict().toString())
+                .averageRating(phone.getRatingsCount() == 0 ? 0 : 1.0 * phone.getRatingSum() / phone.getRatingsCount())
+                .ratingCount(phone.getRatingsCount())
+                .myRating(myRating.isPresent() ? myRating.get().getScore() : 0)
+                .build();
+
+        var hlr = HlrInfo.builder()
+                .liveStatus("LIVE") // TODO
+                .mcc("TODO")
+                .mnc("TODO")
+                .currentNetwork("TODO")
+                .originalNetwork("TODO")
+                .isPorted(false)
+                .isRoaming(false)
+                .roamingCountry("TODO")
+                .location("TODO")
+                .fetchedAt("TODO")
+                .build();
+
+        var score = ScoreInfo.builder()
+                .score(0)
+                .verdict("NEUTRAL")
+                .factors(new HashMap<>())
+                .calculatedAt("TODO")
+                .build();
+
+        return NumberDetails.builder()
+                .commonInfo(commonInfo)
+                .hlrInfo(hlr)
+                .scoreInfo(score)
+                .build();
     }
 }
