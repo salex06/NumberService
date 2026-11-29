@@ -365,7 +365,7 @@ document.getElementById('commentForm').addEventListener('submit', async (e) => {
 
   const url = editingCommentId
     ? `/api/comments/${encodeURIComponent(editingCommentId)}`
-    : `/api/numbers/${encodeURIComponent(numberId)}/comments`; // Другой эндпоинт
+    : `/api/comments/by-number/${encodeURIComponent(numberId)}`;
   const method = editingCommentId ? 'PUT' : 'POST';
 
   const resp = await fetch(url, { method, headers: jsonHeaders(), body: JSON.stringify({ text }) });

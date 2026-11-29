@@ -26,6 +26,7 @@
 		<module>platform</module>
 		<module>services/api-gateway</module>
         <module>services/number-service</module>
+        <module>services/comment-service</module>
         <!--<module>services/hlr-service</module>-->
     </modules>
 	<scm>
