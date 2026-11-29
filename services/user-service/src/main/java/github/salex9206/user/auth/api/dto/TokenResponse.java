@@ -8,8 +8,9 @@ import lombok.NoArgsConstructor;
 
 @Builder
 public record TokenResponse(
-    @JsonProperty("access_token") String accessToken,
-    @JsonProperty("token_type") String tokenType,
-    @JsonProperty("expires_in") long expiresIn
+    String accessToken,
+    String avatarUrl,
+    String displayName,
+    String username
 )
 {}

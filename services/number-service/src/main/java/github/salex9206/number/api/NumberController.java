@@ -1,26 +1,43 @@
 package github.salex9206.number.api;
 
-import github.salex9206.number.api.dto.AddNumberRequest;
-import github.salex9206.number.api.dto.AddNumberResult;
-import github.salex9206.number.api.dto.GetAllNumbersResult;
-import github.salex9206.number.api.dto.GetSingleNumberResult;
+import github.salex9206.number.api.dto.*;
 import github.salex9206.number.service.NumberService;
 import github.salex9206.shared.auth.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequiredArgsConstructor
+@Slf4j
 public class NumberController {
     private final NumberService numberService;
 
     @GetMapping("/api/numbers")
     public ResponseEntity<?> getAll() {
         GetAllNumbersResult result = numberService.getAllNumbers();
+
+        return new ResponseEntity<>(result, HttpStatus.OK);
+    }
+
+    @GetMapping("/api/numbers/{numberId}")
+    public ResponseEntity<?> getById(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID numberId) {
+        NumberDetails result = numberService.getNumberById(principal.userId(), numberId);
+
+        return new ResponseEntity<>(result, HttpStatus.OK);
+    }
+
+    @GetMapping("/api/numbers/ratings/by-user")
+    public ResponseEntity<?> getRatedNumbers(@AuthenticationPrincipal UserPrincipal principal) {
+        GetAllNumbersResult result = numberService.getRatedByUserNumbers(principal.userId());
 
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
@@ -32,11 +49,19 @@ public class NumberController {
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
 
+    @GetMapping("/api/numbers/by-user")
+    public ResponseEntity<?> getByUser(@AuthenticationPrincipal UserPrincipal principal) {
+        GetAllNumbersResult result = numberService.getNumbersByUser(principal.userId());
+
+        return new ResponseEntity<>(result, HttpStatus.OK);
+    }
+
     @PostMapping("/api/numbers")
     public ResponseEntity<?> create(
             @Valid @RequestBody AddNumberRequest request,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
+        log.info("/api/numbers: request - {}", request.rawInput());
         AddNumberResult result = numberService.addNumber(request, principal);
 
         return new ResponseEntity<>(result, HttpStatus.OK);

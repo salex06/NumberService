@@ -15,11 +15,13 @@ public class RegistrationRequest {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class ProfileInfo {
-        @NotBlank private String name;
-        @NotBlank private String surname;
+        @NotBlank private String displayName;
+        private String avatarUrl;
+        private String bio;
     }
 
+    @NotBlank private String email;
     @NotBlank private String username;
     @NotBlank private String password;
-    @NotNull private ProfileInfo profileInfo;
+    @NotNull private ProfileInfo profile;
 }

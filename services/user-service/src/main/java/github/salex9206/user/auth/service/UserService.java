@@ -1,15 +1,18 @@
 package github.salex9206.user.auth.service;
 
+import github.salex9206.user.auth.api.dto.DeleteUserRequest;
 import github.salex9206.user.auth.api.dto.RegistrationRequest;
 import github.salex9206.user.auth.api.dto.RegistrationResponse;
 import github.salex9206.user.auth.domain.User;
 import github.salex9206.user.auth.exception.UserAlreadyExistsException;
 import github.salex9206.user.auth.exception.UserSavingException;
+import github.salex9206.user.auth.exception.WrongPasswordException;
 import github.salex9206.user.auth.repository.UserRepository;
 import github.salex9206.user.shared.IProfileFacade;
 import github.salex9206.user.shared.UserProfileShared;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -17,16 +20,31 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class UserRegistrationService {
+@Slf4j
+public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final IProfileFacade profileFacade;
 
+    public void deleteUser(UUID userId, DeleteUserRequest request) {
+        var user = userRepository.findById(userId);
+        if (user.isEmpty()) return;
+
+        var currentPassword = user.get().getPasswordHash();
+        if (!passwordEncoder.matches(request.password(), currentPassword))
+            throw new WrongPasswordException("Некорректный пароль");
+
+        // TODO: soft-delete for NON-admin
+        profileFacade.deleteUserProfile(userId);
+        userRepository.deleteById(userId);
+    }
+
     @Transactional
     public RegistrationResponse register(RegistrationRequest request) {
+        final String email = request.getEmail();
         final String username = request.getUsername();
         final String password = request.getPassword();
-        final RegistrationRequest.ProfileInfo profileInfo = request.getProfileInfo();
+        final RegistrationRequest.ProfileInfo profileInfo = request.getProfile();
 
         // Check for duplicate username
         if (userRepository.existsByUsername(username))
@@ -41,6 +59,7 @@ public class UserRegistrationService {
         // Create new User
         User user = new User();
         user.setId(id);
+        user.setEmail(email);
         user.setUsername(username);
         user.setPasswordHash(hashedPassword);
 
@@ -59,8 +78,9 @@ public class UserRegistrationService {
     private UserProfileShared convertToUserProfile(UUID userId, RegistrationRequest.ProfileInfo profileInfo) {
         return UserProfileShared.builder()
                 .userId(userId)
-                .name(profileInfo.getName())
-                .surname(profileInfo.getSurname())
+                .displayName(profileInfo.getDisplayName())
+                .avatarUrl(profileInfo.getAvatarUrl())
+                .bio(profileInfo.getBio())
                 .build();
     }
 }

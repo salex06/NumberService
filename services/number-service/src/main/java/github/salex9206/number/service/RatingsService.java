@@ -1,8 +1,6 @@
 package github.salex9206.number.service;
 
-import github.salex9206.number.api.dto.GetSingleNumberResult;
-import github.salex9206.number.api.dto.NumberStat;
-import github.salex9206.number.api.dto.SetScoreRequest;
+import github.salex9206.number.api.dto.*;
 import github.salex9206.number.domain.PhoneNumber;
 import github.salex9206.number.domain.PhoneNumberRating;
 import github.salex9206.number.exception.NumberNotFoundException;
@@ -139,5 +137,15 @@ public class RatingsService {
         number.setRatingSum(ratingSum - prevRating + currRating);
         if (prevRating == 0)
             number.setRatingsCount(ratingCount + 1);
+    }
+
+    public RatingsResponse getNumberRatings(UUID numberId) {
+        var ratings = phoneNumberRatingRepository.findByNumberId(numberId);
+
+        List<UserRatingEntry> entries = ratings.stream()
+                .map(i -> new UserRatingEntry(i.getUserId().toString(), i.getScore()))
+                .toList();
+
+        return new RatingsResponse(entries);
     }
 }

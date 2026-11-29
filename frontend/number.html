@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Карточка номера — Phone Score</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="container">
+    <div id="loading" class="empty">Загрузка…</div>
+    <div id="content" hidden>
+
+        <h1 id="numberTitle">—</h1>
+
+        <!-- Кнопки действий (NUM-1, NUM-2, NUM-3) -->
+        <div class="actions-bar">
+            <button type="button" class="btn btn-outline" id="refreshHlrBtn" hidden>Обновить данные HLR</button>
+            <button type="button" class="btn btn-outline" id="editTagsBtn" hidden>Настроить теги</button>
+            <button type="button" class="btn btn-danger" id="deleteNumberBtn" hidden>Удалить номер</button>
+        </div>
+
+        <!-- NUM-1: общая информация -->
+        <section class="card">
+            <h2>Общая информация</h2>
+            <dl class="info-grid">
+                <dt>Номер (E.164)</dt><dd id="gE164">—</dd>
+                <dt>Добавил</dt><dd id="gAddedBy">—</dd>
+                <dt>Тип номера</dt><dd id="gType">—</dd>
+                <dt>Код страны</dt><dd id="gCountry">—</dd>
+                <dt>Текущий оператор</dt><dd id="gCarrier">—</dd>
+                <dt>Дата добавления</dt><dd id="gCreatedAt">—</dd>
+            </dl>
+        </section>
+
+        <!-- NUM-1: HLR -->
+        <section class="card">
+            <h2>Техническая информация (HLR)</h2>
+            <dl class="info-grid">
+                <dt>Live-статус</dt><dd id="hLive">—</dd>
+                <dt>MCC / MNC</dt><dd id="hMccMnc">—</dd>
+                <dt>Текущий оператор</dt><dd id="hCurrent">—</dd>
+                <dt>Исходный оператор (MNP)</dt><dd id="hOrigin">—</dd>
+                <dt>В роуминге</dt><dd id="hRoaming">—</dd>
+                <dt>Страна нахождения</dt><dd id="hLocation">—</dd>
+                <dt>Данные обновлены</dt><dd id="hFetchedAt">—</dd>
+            </dl>
+        </section>
+
+        <!-- NUM-1: скоринг -->
+        <section class="card">
+            <h2>Рейтинг подозрительности</h2>
+            <div class="scoring-head">
+                <span id="scoreValue" class="score-badge">—</span>
+                <span id="scoreVerdict" class="verdict">—</span>
+                <span id="scoreVersion" class="muted"></span>
+            </div>
+            <p>Дата подсчёта: <span id="scoreAt">—</span></p>
+            <details>
+                <summary>Факторы</summary>
+                <pre id="scoreFactors" class="factors-box">{}</pre>
+            </details>
+        </section>
+
+        <!-- NUM-1, SCR-1, SCR-2, SCR-3: оценки -->
+        <section class="card">
+            <h2>Пользовательские оценки</h2>
+            <div class="ratings-summary">
+                <div>
+                    <span class="rating-big" id="avgRating">0</span>
+                    <span class="muted">средняя</span>
+                </div>
+                <div><span id="ratingsCount">0</span> <span class="muted">оценок</span></div>
+            </div>
+            <div id="ratingDistribution" class="distribution"></div>
+
+            <!-- SCR-1, SCR-2: собственная оценка -->
+            <div class="my-rating-row" id="myRatingRow" hidden>
+                <label for="myRatingInput">Моя оценка (0–5):</label>
+                <input type="number" id="myRatingInput" min="0" max="5" step="1" value="0">
+                <button type="button" class="btn btn-primary btn-sm" id="saveRatingBtn" hidden>Сохранить</button>
+            </div>
+
+            <!-- SCR-3: подробный отчёт -->
+            <button type="button" class="btn btn-outline btn-sm" id="fullReportBtn" hidden>Подробный отчёт</button>
+        </section>
+
+        <!-- TAG-1: теги -->
+        <section class="card">
+            <h2>Теги</h2>
+            <div id="tagsList" class="tags"><span class="muted">Нет тегов</span></div>
+        </section>
+
+        <!-- CMT-1..4: комментарии -->
+        <section class="card">
+            <h2>Комментарии</h2>
+            <div class="comments-toolbar">
+                <select id="commentsSort">
+                    <option value="updatedAt:desc">Сначала новые</option>
+                    <option value="updatedAt:asc">Сначала старые</option>
+                </select>
+                <button type="button" class="btn btn-primary" id="addCommentBtn" hidden>Добавить комментарий</button>
+            </div>
+            <div id="commentsList"></div>
+        </section>
+
+    </div>
+</main>
+
+<!-- NUM-2, NUM-3: удаление номера -->
+<dialog id="deleteNumberDialog">
+    <form method="dialog" class="dialog-body" id="deleteNumberForm">
+        <h2>Удалить номер</h2>
+        <p class="danger-text">Это действие нельзя отменить!</p>
+        <div class="field">
+            <label for="deleteNumberPassword">Введите пароль для подтверждения</label>
+            <input type="password" id="deleteNumberPassword" required autocomplete="current-password">
+        </div>
+        <label class="purge-row" id="purgeRow" hidden>
+            <input type="checkbox" id="purgeCheckbox"> Удалить навсегда (ADMIN)
+        </label>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" data-close>Отмена</button>
+            <button type="submit" class="btn btn-danger">Удалить</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- TAG-1: настройка тегов -->
+<dialog id="tagsDialog">
+    <form method="dialog" class="dialog-body" id="tagsForm">
+        <h2>Настроить теги</h2>
+        <div class="field">
+            <label for="tagsSelect">Выберите теги (Ctrl+клик для множественного выбора)</label>
+            <select id="tagsSelect" multiple size="8"></select>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" data-close>Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- SCR-3: подробный отчёт -->
+<dialog id="reportDialog">
+    <form method="dialog" class="dialog-body">
+        <h2>Подробный отчёт по оценкам</h2>
+        <table class="report-table">
+            <thead><tr><th>ID пользователя</th><th>Оценка</th></tr></thead>
+            <tbody id="reportBody"></tbody>
+        </table>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" data-close>Закрыть</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- CMT-1, CMT-3: добавить/редактировать комментарий -->
+<dialog id="commentDialog">
+    <form method="dialog" class="dialog-body" id="commentForm">
+        <h2 id="commentDialogTitle">Добавить комментарий</h2>
+        <div class="field">
+            <label for="commentText">Ваш комментарий (максимум 1000 символов)</label>
+            <textarea id="commentText" rows="6" maxlength="1000" required></textarea>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" data-close>Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- CMT-4: подтверждение удаления комментария -->
+<dialog id="deleteCommentDialog">
+    <form method="dialog" class="dialog-body" id="deleteCommentForm">
+        <h2>Удалить комментарий?</h2>
+        <p>Комментарий будет удалён навсегда.</p>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" data-close>Отмена</button>
+            <button type="submit" class="btn btn-danger">Удалить</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="app.js"></script>
+<script src="number.js"></script>
+</body>
+</html>

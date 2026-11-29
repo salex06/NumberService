@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Теги — Phone Score</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="container">
+    <h1>Теги. Администрирование</h1>
+
+    <div class="toolbar">
+        <button type="button" class="btn btn-primary" id="addTagBtn">Добавить тег</button>
+    </div>
+
+    <div id="tagsLoading" class="empty">Загрузка…</div>
+    <div id="tagsError" class="form-error" hidden></div>
+
+    <div class="table-wrap" id="tagsTableWrap" hidden>
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Вес</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody id="tagsBody"></tbody>
+        </table>
+    </div>
+</main>
+
+<!-- ADM-3: добавить тег -->
+<dialog id="addTagDialog">
+    <form method="dialog" class="dialog-body" id="addTagForm">
+        <h2>Добавить тег</h2>
+        <div class="field">
+            <label for="addTagName">Название тега</label>
+            <input type="text" id="addTagName" maxlength="100" required>
+        </div>
+        <div class="field">
+            <label for="addTagWeight">Вес (1–50)</label>
+            <input type="number" id="addTagWeight" min="1" max="50" step="1" value="10" required>
+        </div>
+        <p class="hint">Код тега будет сгенерирован из названия (например, «Спам» → <code>SPAM</code>).</p>
+        <div id="addTagError" class="form-error" hidden></div>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" data-close>Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- ADM-3: изменить тег -->
+<dialog id="editTagDialog">
+    <form method="dialog" class="dialog-body" id="editTagForm">
+        <h2>Изменить тег</h2>
+        <dl class="info-grid">
+            <dt>ID</dt><dd id="editTagId">—</dd>
+            <dt>Код</dt><dd id="editTagCode">—</dd>
+        </dl>
+        <div class="field">
+            <label for="editTagName">Название</label>
+            <input type="text" id="editTagName" maxlength="100" required>
+        </div>
+        <div class="field">
+            <label for="editTagWeight">Вес (1–50)</label>
+            <input type="number" id="editTagWeight" min="1" max="50" step="1" required>
+        </div>
+        <div id="editTagError" class="form-error" hidden></div>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" data-close>Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="app.js"></script>
+<script src="admin-tags.js"></script>
+</body>
+</html>
