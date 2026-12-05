@@ -17,10 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Supplier;
 
 @Service
@@ -32,61 +29,74 @@ public class NumberService {
     private final PhoneNumberNormalizer phoneNumberNormalizer;
     private final NumberTagRepository numberTagRepository;
 
-    private final TransactionTemplate transactionTemplate;
-
-    public GetAllNumbersResult getAllNumbers(/*TODO: UserPrincipal principal*/) {
+    public GetAllNumbersResult getAllNumbers(UserPrincipal principal) {
+        // 1. Get all not deleted numbers
         var numbers = phoneNumberRepository.findAllByStatusNotIn(List.of(PhoneNumber.NumberStatus.DELETED));
 
-        List<NumberDetails> details = new ArrayList<>();
-        numbers.forEach(number -> {
-            details.add(NumberDetailsConverter.toDetails(
-                    number,
-                    numberTagRepository.findTagLabelsByNumberId(number.getId())
-            ));
-        });
+        // 2. Convert to Number Details
+        List<NumberDetails> details = new ArrayList<>(numbers.stream()
+                .map(number -> toDetails(number, principal))
+                .toList());
 
+        // 3. Convert to result DTO
         return GetAllNumbersResult.builder()
                 .numberCount(details.size())
                 .numbers(details)
                 .build();
     }
 
-    public GetAllNumbersResult getRatedByUserNumbers(UUID userId) {
-        var rates = phoneNumberRatingRepository.findByUserId(userId);
-
-        List<NumberDetails> details = rates
-                .stream()
-                .map(rate -> {
-                    UUID numberId = rate.getNumberId();
-                    var number = phoneNumberRepository.findById(numberId).orElseThrow(
-                            () -> new NumberNotFoundException("Номер не найден")
-                    );
-                    return NumberDetailsConverter.toDetails(
-                            number,
-                            numberTagRepository.findTagLabelsByNumberId(number.getId())
-                    );
-                })
-                .toList();
-
-        return GetAllNumbersResult.builder()
-                .numberCount(details.size())
-                .numbers(details)
-                .build();
-    }
-
-    public GetAllNumbersResult getNumbersByUser(UUID userId) {
-        var numbers = phoneNumberRepository.findAllByCreatedByAndStatusNotIn(
-                userId,  List.of(PhoneNumber.NumberStatus.DELETED)
+    public NumberDetails getNumberById(UserPrincipal principal, UUID numberId) {
+        // 1. Get number
+        var phone = phoneNumberRepository.findById(numberId).orElseThrow(
+                () -> new NumberNotFoundException("Номер не найден")
         );
 
-        List<NumberDetails> details = new ArrayList<>();
-        numbers.forEach(number -> {
-            details.add(NumberDetailsConverter.toDetails(
-                    number,
-                    numberTagRepository.findTagLabelsByNumberId(number.getId())
-            ));
-        });
+        // 2. Convert to result DTO
+        return toDetails(phone, principal);
+    }
 
+    public GetSingleNumberResult getNumberByE164(UserPrincipal principal, String e164) {
+        // 1. Get number
+        var phoneNumber = phoneNumberRepository.findByE164Number(e164).orElseThrow(
+                () -> new NumberNotFoundException("Номер не найден")
+        );
+
+        // 2. Convert to result DTO
+        return new GetSingleNumberResult(toDetails(phoneNumber, principal));
+    }
+
+    public GetAllNumbersResult getNumbersByUser(UserPrincipal principal, UUID userId) {
+        // 1. Get all not deleted numbers
+        var numbers = phoneNumberRepository.findAllByCreatedByAndStatusNotIn(
+                userId, List.of(PhoneNumber.NumberStatus.DELETED)
+        );
+
+        // 2. Convert to Number Details
+        List<NumberDetails> details = new ArrayList<>(numbers.stream()
+                .map(number -> toDetails(number, principal))
+                .toList());
+
+        // 3. Convert to result DTO
+        return GetAllNumbersResult.builder()
+                .numberCount(details.size())
+                .numbers(details)
+                .build();
+    }
+
+    public GetAllNumbersResult getRatedByUserNumbers(UserPrincipal principal, UUID userId) {
+        // 1. Get user ratings
+        var rates = phoneNumberRatingRepository.findByUserId(userId);
+
+        // 2. Convert to Number Details
+        List<NumberDetails> details = rates
+                .stream()
+                .map(rate -> phoneNumberRepository.findById(rate.getNumberId()).orElseThrow(
+                        () -> new NumberNotFoundException("Номер не найден")
+                ))
+                .map(number -> toDetails(number, principal))
+                .toList();
+
+        // 3. Convert to result DTO
         return GetAllNumbersResult.builder()
                 .numberCount(details.size())
                 .numbers(details)
@@ -94,66 +104,56 @@ public class NumberService {
     }
 
     public AddNumberResult addNumber(AddNumberRequest request, UserPrincipal principal) {
+        // 1. Parse Number
         ParsedNumber parsed = phoneNumberNormalizer.normalize(request.rawInput());
 
-        log.info("addNumber - parsed");
+        // 2. Check number exists
         var existing = phoneNumberRepository.findByE164NumberAndStatusNot(parsed.getE164(), PhoneNumber.NumberStatus.DELETED);
         if (existing.isPresent()) {
-            // TODO: return existing entry
-            return AddNumberResult.alreadyExists(null);
+            var number = existing.get();
+
+            // 2.1 Convert to result DTO
+            return AddNumberResult.alreadyExists(toDetails(number, principal));
         }
 
-        PhoneNumber created = transactionTemplate.execute(status -> {
-            PhoneNumber number = PhoneNumber.builder()
-                    .id(UUID.randomUUID())
-                    .e164Number(parsed.getE164())
-                    .countryCode(parsed.getCountryCode())
-                    .nationalDestinationCode("todo")
-                    .subscriberNumber("todo")
-                    .rawNumber(request.rawInput())
-                    .numberType(parsed.getType())
-                    .regionCode(parsed.getRegion())
-                    .originalCarrier("todo")
-                    .currentCarrier("todo")
-                    .ported(false)
-                    .ratingSum(0L).ratingsCount(0).commentsCount(0)
-                    .currentVerdict(VerdictStatus.UNKNOWN)
-                    .status(PhoneNumber.NumberStatus.PENDING_HLR)
-                    .createdBy(principal.userId())
-                    .build();
+        // 3. Create Number
+        PhoneNumber number = PhoneNumber.builder()
+                .id(UUID.randomUUID())
+                .e164Number(parsed.getE164())
+                .countryCode(parsed.getCountryCode())
+                .nationalDestinationCode("todo")
+                .subscriberNumber("todo")
+                .rawNumber(request.rawInput())
+                .numberType(parsed.getType())
+                .regionCode(parsed.getRegion())
+                .originalCarrier("todo")
+                .currentCarrier("todo")
+                .ported(false)
+                .ratingSum(0L).ratingsCount(0).commentsCount(0)
+                .currentScore((short) 0)
+                .currentVerdict(VerdictStatus.NEUTRAL)
+                .status(PhoneNumber.NumberStatus.PENDING_HLR)
+                .createdBy(principal.userId())
+                .build();
 
-            phoneNumberRepository.save(number);
-
-            return number;
-        });
+        // 4. Save Number
+        phoneNumberRepository.save(number);
 
         // TODO: hlr lookup
 
         // TODO: hlr update
 
-
-        return AddNumberResult.created(NumberDetailsConverter.toDetails(created, List.of()));
-    }
-
-    public GetSingleNumberResult getNumberByE164(String e164) {
-        var phoneNumber = phoneNumberRepository.findByE164Number(e164).orElseThrow(
-                () -> new NumberNotFoundException(
-                        String.format("Not found number with e164=%s", e164)
-                )
-        );
-
-        return new GetSingleNumberResult(NumberDetailsConverter.toDetails(
-                phoneNumber,
-                numberTagRepository.findTagLabelsByNumberId(phoneNumber.getId())
-        ));
+        // 6. Convert to result DTO
+        return AddNumberResult.created(toDetails(number, principal));
     }
 
     public void softDeleteById(String id) {
+        // 0. Universal exception
         Supplier<? extends RuntimeException> notFoundException = () -> new NumberNotFoundException(
                 String.format("Not found number with id=%s", id)
         );
 
-        // Extract UUID
+        // 1. Extract Number UUID
         UUID uuid;
         try {
             uuid = UUID.fromString(id);
@@ -161,38 +161,23 @@ public class NumberService {
             throw notFoundException.get();
         }
 
-        // Find phone number
+        // 2. Find phone number
         var phoneNumber = phoneNumberRepository.findById(uuid).orElseThrow(notFoundException);
 
-        // Update phone number
+        // 3. Update phone number
         phoneNumber.setStatus(PhoneNumber.NumberStatus.DELETED);
         phoneNumberRepository.save(phoneNumber);
     }
 
-    public NumberDetails getNumberById(UUID currentUserId, String displayName, UUID numberId) {
-        var phone = phoneNumberRepository.findById(numberId).orElseThrow(
-                () -> new NumberNotFoundException("Номер не найден")
-        );
+    private NumberDetails toDetails(PhoneNumber n, UserPrincipal principal) {
+        var ownRating = principal == null
+                ? 0
+                : phoneNumberRatingRepository.findByUserIdAndNumberId(
+                    principal.userId(),
+                    n.getId()
+                ).orElse(PhoneNumberRating.builder().score((short)0).build()).getScore();
 
-        var myRating = phoneNumberRatingRepository.findByUserIdAndNumberId(currentUserId, numberId);
-
-        var commonInfo = NumberSummary.builder()
-                .id(numberId.toString())
-                .e164(phone.getE164Number())
-                .numberType(phone.getNumberType().toString())
-                .countryCode(phone.getCountryCode())
-                .regionCode(phone.getRegionCode())
-                .createdBy(phone.getCreatedBy().toString())
-                .createdByDisplayName(displayName)
-                .createdAt(phone.getCreatedAt().toString())
-                .verdict(phone.getCurrentVerdict().toString())
-                .averageRating(phone.getRatingsCount() == 0 ? 0 : 1.0 * phone.getRatingSum() / phone.getRatingsCount())
-                .ratingCount(phone.getRatingsCount())
-                .myRating(myRating.isPresent() ? myRating.get().getScore() : 0)
-                .tags(numberTagRepository.findTagLabelsByNumberId(numberId))
-                .build();
-
-        var hlr = HlrInfo.builder()
+        HlrInfo hlr = HlrInfo.builder()
                 .liveStatus("LIVE") // TODO
                 .mcc("TODO")
                 .mnc("TODO")
@@ -205,17 +190,37 @@ public class NumberService {
                 .fetchedAt("TODO")
                 .build();
 
-        var score = ScoreInfo.builder()
-                .score(0)
-                .verdict("NEUTRAL")
+        ScoreInfo scoreInfo = ScoreInfo.builder()
+                .score(n.getCurrentScore() == null ? 0 : n.getCurrentScore())
+                .verdict(n.getCurrentVerdict().toString())
                 .factors(new HashMap<>())
                 .calculatedAt("TODO")
                 .build();
 
+        NumberSummary summary = NumberSummary.builder()
+                .id(String.valueOf(n.getId()))
+                .e164(n.getE164Number())
+                .numberType(n.getNumberType().toString())
+                .countryCode(n.getCountryCode())
+                .regionCode(n.getRegionCode())
+                .currentCarrier(n.getCurrentCarrier())
+                .createdBy(n.getCreatedBy().toString())
+                .createdByDisplayName("")
+                .createdAt(n.getCreatedAt() == null ? null : n.getCreatedAt().toString())
+                .verdict(n.getCurrentVerdict().toString())
+
+                .averageRating(n.getRatingsCount() == 0 ? 0 : 1.0 * n.getRatingSum() / n.getRatingsCount())
+                .ratingCount(n.getRatingsCount())
+                .myRating(ownRating)
+
+                .tags(numberTagRepository.findTagLabelsByNumberId(n.getId()))
+
+                .build();
+
         return NumberDetails.builder()
-                .commonInfo(commonInfo)
+                .commonInfo(summary)
                 .hlrInfo(hlr)
-                .scoreInfo(score)
+                .scoreInfo(scoreInfo)
                 .build();
     }
 }

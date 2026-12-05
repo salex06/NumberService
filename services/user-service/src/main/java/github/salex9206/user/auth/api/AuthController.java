@@ -63,7 +63,6 @@ public class AuthController {
     })
     @PostMapping("/api/auth/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegistrationRequest registrationRequest) {
-        log.info("LOL, register!!!!!!!!!!!!!!");
         RegistrationResponse resp = userService.register(registrationRequest);
         return new ResponseEntity<>(resp, HttpStatus.CREATED);
     }

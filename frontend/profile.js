@@ -49,9 +49,9 @@ function renderItem(item, type) {
   const [vLabel, vClass] = verdictInfo(item.scoreInfo?.verdict);
   const avg = item.commonInfo ? Number(item.commonInfo.averageRating || 0) : 0;
   const avgText = avg > 0 ? avg.toFixed(1) : '0';
-  const myRating = item.myRating
-    ? `<span class="my-rating">Моя оценка: ${item.myRating}</span>` : '';
-  const tagsHtml = (item.tags || [])
+  const myRating = item.commonInfo.myRating
+    ? `<span class="my-rating">Моя оценка: ${item.commonInfo.myRating}</span>` : '';
+  const tagsHtml = (item.commonInfo.tags || [])
     .map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
 
   // Текст комментария — только для типа 'comment'
@@ -63,16 +63,16 @@ function renderItem(item, type) {
 
   if (type === 'number') {
     hrefHtml = `<a href="number.html?id=${item.commonInfo.id}" class="e164">${escapeHtml(item.commonInfo.e164)}</a>`;
-    actionHtml = `<button class="btn btn-outline btn-sm" data-action="delete-number" data-id="${item.numberId}">Удалить номер</button>`;
+    actionHtml = `<button class="btn btn-outline btn-sm" data-action="delete-number" data-id="${item.commonInfo.id}">Удалить номер</button>`;
   } else if (type === 'rating') {
     hrefHtml = `<a href="number.html?id=${item.commonInfo.id}" class="e164">${escapeHtml(item.commonInfo.e164)}</a>`;
-    actionHtml = `<button class="btn btn-outline btn-sm" data-action="delete-rating" data-id="${item.numberId}">Удалить оценку</button>`;
+    actionHtml = `<button class="btn btn-outline btn-sm" data-action="delete-rating" data-id="${item.commonInfo.id}">Удалить оценку</button>`;
   } else if (type === 'comment') {
     // У комментария нет commonInfo по умолчанию — enrichComments его добивает.
     // Если номер недоступен (soft-deleted / запрос упал) — показываем numberId серым.
     hrefHtml = item.commonInfo
       ? `<a href="number.html?id=${item.commonInfo.id}" class="e164">${escapeHtml(item.commonInfo.e164)}</a>`
-      : `<span class="e164 muted" title="Номер недоступен">${escapeHtml(item.numberId || '—')}</span>`;
+      : `<span class="e164 muted" title="Номер недоступен">${escapeHtml(item.commonInfo.id || '—')}</span>`;
     actionHtml = `<button class="btn btn-outline btn-sm" data-action="delete-comment" data-id="${item.commentId}">Удалить комментарий</button>`;
   }
 

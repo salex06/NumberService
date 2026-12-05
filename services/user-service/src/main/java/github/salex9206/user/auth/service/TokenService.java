@@ -3,10 +3,12 @@ package github.salex9206.user.auth.service;
 import github.salex9206.shared.auth.token.properties.JwtProperties;
 import github.salex9206.user.auth.api.dto.TokenRequest;
 import github.salex9206.user.auth.api.dto.TokenResponse;
+import github.salex9206.user.auth.exception.UserBlockedException;
 import github.salex9206.user.auth.repository.RoleRepository;
 import github.salex9206.user.auth.repository.UserRepository;
 import github.salex9206.user.auth.security.JwtService;
 import github.salex9206.user.auth.security.Role;
+import github.salex9206.user.auth.security.UserStatus;
 import github.salex9206.user.shared.IProfileFacade;
 import github.salex9206.user.shared.UserProfileShared;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +37,9 @@ public class TokenService {
         var user = userRepository.findUserByUsername(request.getUsername())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + request.getUsername()));
         var userProfile = profileFacade.getProfile(user.getId());
+
+        if (user.getStatus() == UserStatus.BLOCKED)
+            throw new UserBlockedException("Пользователь " + request.getUsername() + " заблокирован");
 
         Map<String, Object> claims = new HashMap<>();
         claims.put("username", user.getUsername());

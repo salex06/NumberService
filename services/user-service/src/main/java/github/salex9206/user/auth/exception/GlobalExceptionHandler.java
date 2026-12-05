@@ -38,7 +38,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({UserAlreadyExistsException.class})
     public ResponseEntity<?> handleUserAlreadyExistsException(UserAlreadyExistsException exception) {
-        return handle(HttpStatus.BAD_REQUEST, exception.getMessage());
+        return handle(HttpStatus.CONFLICT, exception.getMessage());
     }
 
     @ExceptionHandler(UserSavingException.class)
@@ -59,6 +59,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidUserStateException.class)
     public ResponseEntity<?> invalidState(InvalidUserStateException e) {
         return handle(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler(UserBlockedException.class)
+    public ResponseEntity<?> userBlocked(UserBlockedException e) {
+        return handle(HttpStatus.FORBIDDEN, e.getMessage());
     }
 
     private ResponseEntity<?> handle(HttpStatus code, String message) {

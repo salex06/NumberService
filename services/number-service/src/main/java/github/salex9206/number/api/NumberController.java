@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.UUID;
 
 @RestController
@@ -20,8 +21,8 @@ public class NumberController {
     private final NumberService numberService;
 
     @GetMapping("/api/numbers")
-    public ResponseEntity<?> getAll() {
-        GetAllNumbersResult result = numberService.getAllNumbers();
+    public ResponseEntity<?> getAll(@AuthenticationPrincipal UserPrincipal principal) {
+        GetAllNumbersResult result = numberService.getAllNumbers(principal);
 
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
@@ -30,32 +31,34 @@ public class NumberController {
     public ResponseEntity<?> getById(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable UUID numberId) {
-        NumberDetails result = numberService.getNumberById(
-                principal.userId(),
-                principal.displayName(),
-                numberId
-        );
+        NumberDetails result = numberService.getNumberById(principal, numberId);
 
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
 
     @GetMapping("/api/numbers/ratings/by-user")
     public ResponseEntity<?> getRatedNumbers(@AuthenticationPrincipal UserPrincipal principal) {
-        GetAllNumbersResult result = numberService.getRatedByUserNumbers(principal.userId());
+        GetAllNumbersResult result = numberService.getRatedByUserNumbers(
+                principal, principal.userId()
+        );
 
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
 
     @GetMapping("/api/numbers/by-e164/{e164}")
-    public ResponseEntity<?> getByE164(@PathVariable("e164") String e164) {
-        GetSingleNumberResult result = numberService.getNumberByE164(e164);
+    public ResponseEntity<?> getByE164(@PathVariable("e164") String e164,
+                                       @AuthenticationPrincipal UserPrincipal principal) {
+        GetSingleNumberResult result = numberService.getNumberByE164(principal, e164);
 
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
 
     @GetMapping("/api/numbers/by-user")
     public ResponseEntity<?> getByUser(@AuthenticationPrincipal UserPrincipal principal) {
-        GetAllNumbersResult result = numberService.getNumbersByUser(principal.userId());
+        GetAllNumbersResult result = numberService.getNumbersByUser(
+                principal,
+                principal.userId()
+        );
 
         return new ResponseEntity<>(result, HttpStatus.OK);
     }
