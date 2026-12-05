@@ -63,6 +63,12 @@
           return;
         }
 
+        if (resp.status === 409) {
+          error.textContent = 'Аккаунт удалён навсегда. Доступ закрыт.';
+          error.hidden = false;
+          return;
+        }
+
         if (!resp.ok) {
           error.textContent = 'Не удалось войти. Попробуйте позже.';
           error.hidden = false;

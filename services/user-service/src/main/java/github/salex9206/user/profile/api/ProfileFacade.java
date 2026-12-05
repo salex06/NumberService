@@ -24,8 +24,8 @@ public class ProfileFacade implements IProfileFacade {
     }
 
     @Override
-    public void deleteUserProfile(UUID userId) {
-        userProfileService.deleteUserProfile(userId);
+    public void softDelete(UUID userId) {
+        userProfileService.anonymizeUserProfile(userId);
     }
 
     @Override

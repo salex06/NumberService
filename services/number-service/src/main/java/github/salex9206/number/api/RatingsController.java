@@ -19,7 +19,6 @@ import java.util.UUID;
 public class RatingsController {
     private final RatingsService ratingsService;
 
-
     @GetMapping("/api/numbers/{id}/ratings/stats")
     public ResponseEntity<?> getStat(@PathVariable("id") String numberId,
                                      @AuthenticationPrincipal UserPrincipal principal) {
@@ -46,7 +45,6 @@ public class RatingsController {
 
         return ResponseEntity.noContent().build();
     }
-
 
     // ONLY for ADMIN
     @GetMapping("/api/numbers/{numberId}/ratings")

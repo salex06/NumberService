@@ -22,7 +22,7 @@ public class UserController {
             @AuthenticationPrincipal UserPrincipal principal
     )
     {
-        userService.deleteUser(principal.userId(), request);
+        userService.deleteUser(principal, request);
 
         return new ResponseEntity<>(HttpStatus.OK);
     }

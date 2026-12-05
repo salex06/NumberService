@@ -8,6 +8,6 @@ import java.util.UUID;
 @Component
 public interface IProfileFacade {
     Optional<UserProfileShared> getProfile(UUID userId);
-    void deleteUserProfile(UUID userId);
+    void softDelete(UUID userId);
     boolean saveUserProfile(UserProfileShared profile);
 }

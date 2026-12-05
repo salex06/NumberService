@@ -4,6 +4,7 @@ import github.salex9206.shared.auth.token.properties.JwtProperties;
 import github.salex9206.user.auth.api.dto.TokenRequest;
 import github.salex9206.user.auth.api.dto.TokenResponse;
 import github.salex9206.user.auth.exception.UserBlockedException;
+import github.salex9206.user.auth.exception.UserDeletedException;
 import github.salex9206.user.auth.repository.RoleRepository;
 import github.salex9206.user.auth.repository.UserRepository;
 import github.salex9206.user.auth.security.JwtService;
@@ -40,6 +41,8 @@ public class TokenService {
 
         if (user.getStatus() == UserStatus.BLOCKED)
             throw new UserBlockedException("Пользователь " + request.getUsername() + " заблокирован");
+        if (user.getStatus() == UserStatus.DELETED)
+            throw new UserDeletedException("Аккаунт пользователя " + request.getUsername() + " удалён навсегда");
 
         Map<String, Object> claims = new HashMap<>();
         claims.put("username", user.getUsername());

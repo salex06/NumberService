@@ -68,7 +68,6 @@ public class NumberController {
             @Valid @RequestBody AddNumberRequest request,
             @AuthenticationPrincipal UserPrincipal principal
     ) {
-        log.info("/api/numbers: request - {}", request.rawInput());
         AddNumberResult result = numberService.addNumber(request, principal);
 
         return new ResponseEntity<>(result, HttpStatus.OK);

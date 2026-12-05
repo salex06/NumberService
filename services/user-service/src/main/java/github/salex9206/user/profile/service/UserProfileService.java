@@ -38,8 +38,13 @@ public class UserProfileService {
         return true;
     }
 
-    public void deleteUserProfile(UUID userId) {
-        profileRepository.deleteById(userId);
+    public void anonymizeUserProfile(UUID userId) {
+        UserProfile profile = getUserOrThrowNotFound(userId);
+        profile.setDisplayName("deleted_" + String.valueOf(userId).substring(0, 10) + "...");
+        profile.setAvatarUrl("");
+        profile.setBio("");
+
+        profileRepository.save(profile);
     }
 
     public boolean register(@Valid UserProfileShared profileShared) {

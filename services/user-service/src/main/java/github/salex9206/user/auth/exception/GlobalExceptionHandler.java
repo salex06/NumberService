@@ -66,6 +66,11 @@ public class GlobalExceptionHandler {
         return handle(HttpStatus.FORBIDDEN, e.getMessage());
     }
 
+    @ExceptionHandler(UserDeletedException.class)
+    public ResponseEntity<?> userDeleted(UserDeletedException e) {
+        return handle(HttpStatus.CONFLICT, e.getMessage());
+    }
+
     private ResponseEntity<?> handle(HttpStatus code, String message) {
         ErrorResponse response = ErrorResponse.builder()
                 .code(code.value())

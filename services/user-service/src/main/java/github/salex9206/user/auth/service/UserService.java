@@ -1,11 +1,13 @@
 package github.salex9206.user.auth.service;
 
+import github.salex9206.shared.auth.principal.UserPrincipal;
 import github.salex9206.user.auth.api.dto.DeleteUserRequest;
 import github.salex9206.user.auth.api.dto.RegistrationRequest;
 import github.salex9206.user.auth.api.dto.RegistrationResponse;
 import github.salex9206.user.auth.domain.User;
 import github.salex9206.user.auth.domain.UserRole;
 import github.salex9206.user.auth.domain.UserRoleId;
+import github.salex9206.user.auth.exception.SelfActionForbiddenException;
 import github.salex9206.user.auth.exception.UserAlreadyExistsException;
 import github.salex9206.user.auth.exception.UserSavingException;
 import github.salex9206.user.auth.exception.WrongPasswordException;
@@ -33,7 +35,9 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final IProfileFacade profileFacade;
 
-    public void deleteUser(UUID userId, DeleteUserRequest request) {
+    // SOFT-DELETE
+    public void deleteUser(UserPrincipal principal, DeleteUserRequest request) {
+        final var userId = principal.userId();
         var user = userRepository.findById(userId);
         if (user.isEmpty()) return;
 
@@ -41,9 +45,12 @@ public class UserService {
         if (!passwordEncoder.matches(request.password(), currentPassword))
             throw new WrongPasswordException("Некорректный пароль");
 
-        // TODO: soft-delete for NON-admin
-        profileFacade.deleteUserProfile(userId);
-        userRepository.deleteById(userId);
+        if (principal.roles().contains("ADMIN"))
+            throw new SelfActionForbiddenException("Администратор не может удалить себя");
+
+        profileFacade.softDelete(principal.userId());
+        user.get().setStatus(UserStatus.DELETED);
+        userRepository.save(user.get());
     }
 
     @Transactional
