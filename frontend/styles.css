@@ -65,6 +65,11 @@ a:hover { text-decoration: underline; }
   border: 1px solid transparent;
   white-space: nowrap;
 }
+
+.btn[hidden], [hidden] {
+    display: none !important;
+}
+
 .btn-outline {
   background: #fff;
   border-color: #d1d5db;

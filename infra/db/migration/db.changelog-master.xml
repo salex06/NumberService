@@ -18,5 +18,6 @@
     <include file="011-comment-service-init.sql" relativeToChangelogFile="true"/>
     <include file="012-tags.sql" relativeToChangelogFile="true"/>
     <include file="013-tags-update-weight-constraint.sql" relativeToChangelogFile="true"/>
+    <include file="014-user-roles.sql" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

@@ -42,7 +42,6 @@ function hasRole(role) {
   const roles = p.roles || p.authorities || [];
   return roles.includes(role);
 }
-const isAdmin     = () => hasRole('ADMIN');
 const isModerator = () => isAdmin() || hasRole('MODERATOR');
 const isUser      = () => isModerator() || hasRole('USER');
 const currentUserId = () => (decodeJwt(localStorage.getItem('accessToken') || '') || {}).sub || null;
@@ -76,19 +75,18 @@ async function loadNumber() {
 function renderNumber() {
   const n = numberData;
 
-  document.title = `${n.e164} — Phone Score`;
-  document.getElementById('numberTitle').textContent = n.e164;
+  document.title = `${n.commonInfo.e164} — Phone Score`;
+  document.getElementById('numberTitle').textContent = n.commonInfo.e164;
 
   // NUM-1: общая информация
-  document.getElementById('gE164').textContent = n.e164;
-  document.getElementById('gAddedBy').textContent = n.addedByDisplayName || n.createdBy || '—';
-  document.getElementById('gType').textContent = typeLabel(n.numberType);
-  document.getElementById('gCountry').textContent = n.countryCode || n.regionCode || '—';
-  document.getElementById('gCarrier').textContent = n.currentCarrier || '—';
-  document.getElementById('gCreatedAt').textContent = fmtDate(n.createdAt);
+  document.getElementById('gE164').textContent = n.commonInfo.e164;
+  document.getElementById('gAddedBy').textContent = n.commonInfo.createdByDisplayName || '—';
+  document.getElementById('gType').textContent = typeLabel(n.commonInfo.numberType);
+  document.getElementById('gCountry').textContent = n.commonInfo.countryCode || n.commonInfo.regionCode || '—';
+  document.getElementById('gCreatedAt').textContent = fmtDate(n.commonInfo.createdAt);
 
   // NUM-1: HLR
-  const hlr = n.hlr;
+  const hlr = n.hlrInfo;
   document.getElementById('hLive').textContent = hlr ? (hlr.liveStatus || '—') : 'Нет данных';
   document.getElementById('hMccMnc').textContent = hlr ? `${hlr.mcc || '—'} / ${hlr.mnc || '—'}` : '—';
   document.getElementById('hCurrent').textContent = hlr ? (hlr.currentNetwork || '—') : '—';
@@ -98,7 +96,7 @@ function renderNumber() {
   document.getElementById('hFetchedAt').textContent = hlr ? fmtDate(hlr.fetchedAt) : '—';
 
   // NUM-1: скоринг
-  const sc = n.scoring;
+  const sc = n.scoreInfo;
   document.getElementById('scoreValue').textContent = sc && sc.score != null ? sc.score : '—';
   const [vLabel, vClass] = verdictInfo(n.verdict || (sc && sc.verdict));
   const vEl = document.getElementById('scoreVerdict');
@@ -111,11 +109,11 @@ function renderNumber() {
   document.getElementById('scoreFactors').textContent = factors ? JSON.stringify(factors, null, 2) : '{}';
 
   // NUM-1 + SCR: оценки
-  document.getElementById('avgRating').textContent = n.averageRating != null ? Number(n.averageRating).toFixed(1) : '0';
-  document.getElementById('ratingsCount').textContent = n.ratingsCount || 0;
+  document.getElementById('avgRating').textContent = n.commonInfo.averageRating != null ? Number(n.commonInfo.averageRating).toFixed(1) : '0';
+  document.getElementById('ratingsCount').textContent = n.commonInfo.ratingCount || 0;
 
   // Собственная оценка (SCR-1, SCR-2)
-  myRating = n.myRating != null ? Number(n.myRating) : 0;
+  myRating = n.myRating != null ? Number(n.commonInfo.myRating) : 0;
   initialRating = myRating;
   const myRow = document.getElementById('myRatingRow');
   myRow.hidden = !isUser();
@@ -134,7 +132,7 @@ function renderNumber() {
   document.getElementById('editTagsBtn').hidden = !isModerator();
 
   // NUM-2, NUM-3: удаление номера
-  const canDelete = isModerator() || (isUser() && n.createdBy && n.createdBy === currentUserId());
+  const canDelete = isModerator() || (isUser() && n.commonInfo.createdBy && n.commonInfo.createdBy === currentUserId());
   document.getElementById('deleteNumberBtn').hidden = !canDelete;
   document.getElementById('purgeRow').hidden = !isAdmin();
 

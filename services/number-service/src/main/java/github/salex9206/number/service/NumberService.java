@@ -169,7 +169,7 @@ public class NumberService {
         phoneNumberRepository.save(phoneNumber);
     }
 
-    public NumberDetails getNumberById(UUID currentUserId, UUID numberId) {
+    public NumberDetails getNumberById(UUID currentUserId, String displayName, UUID numberId) {
         var phone = phoneNumberRepository.findById(numberId).orElseThrow(
                 () -> new NumberNotFoundException("Номер не найден")
         );
@@ -183,6 +183,7 @@ public class NumberService {
                 .countryCode(phone.getCountryCode())
                 .regionCode(phone.getRegionCode())
                 .createdBy(phone.getCreatedBy().toString())
+                .createdByDisplayName(displayName)
                 .createdAt(phone.getCreatedAt().toString())
                 .verdict(phone.getCurrentVerdict().toString())
                 .averageRating(phone.getRatingsCount() == 0 ? 0 : 1.0 * phone.getRatingSum() / phone.getRatingsCount())

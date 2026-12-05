@@ -38,7 +38,7 @@ async function loadUsers() {
 
   try {
     const params = new URLSearchParams({ page: currentPage, size: PAGE_SIZE });
-    const resp = await fetch('/api/v1/admin/users?' + params, { headers: authHeaders() });
+    const resp = await fetch('/api/users/admin?' + params, { headers: authHeaders() });
 
     if (resp.status === 403) {
       document.getElementById('usersError').textContent = 'Недостаточно прав (требуется ADMIN)';
@@ -128,7 +128,7 @@ document.getElementById('usersBody').addEventListener('click', async (e) => {
 
     btn.disabled = true;
     try {
-      const resp = await fetch(`/api/v1/admin/users/${encodeURIComponent(id)}/${action}`, {
+      const resp = await fetch(`/api/users/admin/${encodeURIComponent(id)}/${action}`, {
         method: 'POST', headers: authHeaders(),
       });
       if (resp.status === 403) { showToast('Недостаточно прав', 'error'); return; }
@@ -182,7 +182,7 @@ document.getElementById('roleForm').addEventListener('submit', async (e) => {
     return;
   }
 
-  const resp = await fetch(`/api/v1/admin/users/${encodeURIComponent(editingUserId)}/roles`, {
+  const resp = await fetch(`/api/users/admin/${encodeURIComponent(editingUserId)}/roles`, {
     method: 'PUT',
     headers: jsonHeaders(),
     body: JSON.stringify({ role: newRole }),

@@ -15,12 +15,14 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Authentication", description = "Аутентификация и выдача токенов")
@@ -61,6 +63,7 @@ public class AuthController {
     })
     @PostMapping("/api/auth/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegistrationRequest registrationRequest) {
+        log.info("LOL, register!!!!!!!!!!!!!!");
         RegistrationResponse resp = userService.register(registrationRequest);
         return new ResponseEntity<>(resp, HttpStatus.CREATED);
     }

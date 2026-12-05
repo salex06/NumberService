@@ -30,7 +30,11 @@ public class NumberController {
     public ResponseEntity<?> getById(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable UUID numberId) {
-        NumberDetails result = numberService.getNumberById(principal.userId(), numberId);
+        NumberDetails result = numberService.getNumberById(
+                principal.userId(),
+                principal.displayName(),
+                numberId
+        );
 
         return new ResponseEntity<>(result, HttpStatus.OK);
     }

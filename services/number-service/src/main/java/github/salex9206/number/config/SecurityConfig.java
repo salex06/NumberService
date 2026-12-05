@@ -34,6 +34,8 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET,  "/api/numbers")
                             .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/numbers/*")
+                            .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/numbers/**")
                             .permitAll()
                         .anyRequest()

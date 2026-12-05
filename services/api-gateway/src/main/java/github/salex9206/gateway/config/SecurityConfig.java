@@ -30,6 +30,7 @@ public class SecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
+                                "/api/auth/register",
                                 "/api/auth/**",
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
@@ -37,6 +38,7 @@ public class SecurityConfig {
                                 "/*/v3/api-docs/**",
                                 "/actuator/health/**",
                                 "/api/numbers/**",
+                                "/api/numbers/*",
                                 "/api/numbers"
                         ).permitAll()
                         .anyRequest().authenticated()

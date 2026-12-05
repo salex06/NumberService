@@ -4,10 +4,15 @@ import github.salex9206.user.auth.api.dto.DeleteUserRequest;
 import github.salex9206.user.auth.api.dto.RegistrationRequest;
 import github.salex9206.user.auth.api.dto.RegistrationResponse;
 import github.salex9206.user.auth.domain.User;
+import github.salex9206.user.auth.domain.UserRole;
+import github.salex9206.user.auth.domain.UserRoleId;
 import github.salex9206.user.auth.exception.UserAlreadyExistsException;
 import github.salex9206.user.auth.exception.UserSavingException;
 import github.salex9206.user.auth.exception.WrongPasswordException;
+import github.salex9206.user.auth.repository.RoleRepository;
 import github.salex9206.user.auth.repository.UserRepository;
+import github.salex9206.user.auth.security.Role;
+import github.salex9206.user.auth.security.UserStatus;
 import github.salex9206.user.shared.IProfileFacade;
 import github.salex9206.user.shared.UserProfileShared;
 import jakarta.transaction.Transactional;
@@ -16,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -23,6 +29,7 @@ import java.util.UUID;
 @Slf4j
 public class UserService {
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final IProfileFacade profileFacade;
 
@@ -62,6 +69,12 @@ public class UserService {
         user.setEmail(email);
         user.setUsername(username);
         user.setPasswordHash(hashedPassword);
+        user.setStatus(UserStatus.ACTIVE);
+
+        UserRole role = UserRole.builder()
+                .id(new UserRoleId(user.getId(), Role.USER))
+                .grantedAt(Instant.now())
+                .build();
 
         // Save user and user profile
         userRepository.save(user);
@@ -69,6 +82,8 @@ public class UserService {
             throw new UserSavingException(
                     String.format("Не удалось сохранить пользователя %s", username)
             );
+        roleRepository.save(role);
+
 
         return RegistrationResponse.builder()
                 .userId(id)

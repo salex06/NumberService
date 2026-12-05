@@ -51,6 +51,16 @@ public class GlobalExceptionHandler {
         return handle(HttpStatus.FORBIDDEN, ex.getMessage());
     }
 
+    @ExceptionHandler(SelfActionForbiddenException.class)
+    public ResponseEntity<?> selfAction(SelfActionForbiddenException e) {
+        return handle(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidUserStateException.class)
+    public ResponseEntity<?> invalidState(InvalidUserStateException e) {
+        return handle(HttpStatus.CONFLICT, e.getMessage());
+    }
+
     private ResponseEntity<?> handle(HttpStatus code, String message) {
         ErrorResponse response = ErrorResponse.builder()
                 .code(code.value())

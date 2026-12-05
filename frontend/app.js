@@ -5,7 +5,7 @@ const NAV = [
   { href: 'admin-tags.html',  label: 'Теги. Администрирование' },
 ];
 
-function currentPage() {
+function getCurrentPage() {
   return location.pathname.split('/').pop() || 'index.html';
 }
 
@@ -36,6 +36,21 @@ function getSession() {
     userId: p.sub || p.userId || null,
     username: p.preferred_username || p.username || null
   };
+}
+
+function getRoles() {
+  const t = localStorage.getItem('accessToken');
+  if (!t) return [];
+  const p = decodeJwt(t) || {};
+  return p.roles || p.authorities || [];
+}
+
+function isAdmin() {
+  return getRoles().includes('ADMIN');
+}
+
+function isAuthenticated() {
+  return getSession() !== null;
 }
 
 function clearSession() {
@@ -69,8 +84,22 @@ function showToast(message, type = 'info', duration = 4000) {
 /* ---------- Header ---------- */
 
 function renderHeader() {
-  const page = currentPage();
-  const links = NAV.map(i => {
+  const page = getCurrentPage();
+  const authenticated = isAuthenticated();
+  const admin = isAdmin();
+
+  // Фильтрация пунктов меню по правам
+  const visibleNav = NAV.filter(item => {
+    if (item.href === 'profile.html') {
+      return authenticated;                       // «Мой профиль» — только авторизованным
+    }
+    if (item.href === 'admin-users.html' || item.href === 'admin-tags.html') {
+      return admin;                               // админ-страницы — только ADMIN
+    }
+    return true;                                  // «Главная» — всем
+  });
+
+  const links = visibleNav.map(i => {
     const active = i.href === page ? ' active' : '';
     return `<a href="${i.href}" class="nav-link${active}">${i.label}</a>`;
   }).join('');

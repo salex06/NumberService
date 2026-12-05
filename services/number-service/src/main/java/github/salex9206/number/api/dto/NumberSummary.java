@@ -13,6 +13,7 @@ public record NumberSummary(
     String regionCode,
     String currentCarrier,
     String createdBy,
+    String createdByDisplayName,
     String createdAt,
     String verdict,
 
