@@ -9,6 +9,7 @@ COPY services/number-service/pom.xml services/number-service/pom.xml
 COPY services/user-service/pom.xml services/user-service/pom.xml
 COPY platform/pom.xml platform/pom.xml
 COPY services/api-gateway/pom.xml services/api-gateway/pom.xml
+COPY services/hlr-service/pom.xml services/hlr-service/pom.xml
 
 RUN mvn -B -q -pl services/api-gateway -am dependency:go-offline
 

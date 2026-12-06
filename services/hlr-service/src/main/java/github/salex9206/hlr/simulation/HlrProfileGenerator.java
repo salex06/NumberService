@@ -1,6 +1,7 @@
 package github.salex9206.hlr.simulation;
 
 import github.salex9206.hlr.entity.HlrSubscriber;
+import github.salex9206.hlr.exception.UnsupportedCountryException;
 import github.salex9206.hlr.simulation.reference.CityInfoStorage;
 import github.salex9206.hlr.simulation.reference.CountryInfoStorage;
 import github.salex9206.hlr.simulation.reference.OperatorInfoStorage;
@@ -28,6 +29,8 @@ public class HlrProfileGenerator {
 
         String imsi = operator.mcc() + operator.mnc()
                 + String.format("%010d", rnd.nextLong() & Long.MAX_VALUE % 10_000_000_000L);
+        imsi = imsi.substring(0, 15);
+
         String msc = "mss-" + country.countryShortName().toLowerCase() + "-"
                 + String.format("%02d", rnd.nextInt(20)) + "." + operator.domain();
 

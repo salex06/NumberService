@@ -9,6 +9,7 @@ COPY services/user-service/pom.xml services/user-service/pom.xml
 COPY services/number-service/pom.xml services/number-service/pom.xml
 COPY platform/pom.xml platform/pom.xml
 COPY services/api-gateway/pom.xml services/api-gateway/pom.xml
+COPY services/hlr-service/pom.xml services/hlr-service/pom.xml
 
 # Скачивание зависимостей для всех модулей
 RUN mvn -B -q dependency:go-offline

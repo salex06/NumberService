@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/internal/hlr")
+@RequestMapping("/api/hlr")
 @RequiredArgsConstructor
 public class HlrInternalController {
 

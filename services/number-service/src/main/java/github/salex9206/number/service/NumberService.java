@@ -9,6 +9,8 @@ import github.salex9206.number.exception.NumberNotFoundException;
 import github.salex9206.number.repository.NumberTagRepository;
 import github.salex9206.number.repository.PhoneNumberRatingRepository;
 import github.salex9206.number.repository.PhoneNumberRepository;
+import github.salex9206.number.service.hlr.HlrClient;
+import github.salex9206.number.service.hlr.dto.HlrData;
 import github.salex9206.number.utils.PhoneNumberNormalizer;
 import github.salex9206.number.utils.converter.NumberDetailsConverter;
 import github.salex9206.shared.auth.principal.UserPrincipal;
@@ -17,33 +19,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.Instant;
 import java.util.*;
 import java.util.function.Supplier;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class NumberService {
     private final PhoneNumberRepository phoneNumberRepository;
     private final PhoneNumberRatingRepository phoneNumberRatingRepository;
     private final PhoneNumberNormalizer phoneNumberNormalizer;
     private final NumberTagRepository numberTagRepository;
-
-    public GetAllNumbersResult getAllNumbers(UserPrincipal principal) {
-        // 1. Get all not deleted numbers
-        var numbers = phoneNumberRepository.findAllByStatusNotIn(List.of(PhoneNumber.NumberStatus.DELETED));
-
-        // 2. Convert to Number Details
-        List<NumberDetails> details = new ArrayList<>(numbers.stream()
-                .map(number -> toDetails(number, principal))
-                .toList());
-
-        // 3. Convert to result DTO
-        return GetAllNumbersResult.builder()
-                .numberCount(details.size())
-                .numbers(details)
-                .build();
-    }
+    private final HlrClient hlrClient;
 
     public NumberDetails getNumberById(UserPrincipal principal, UUID numberId) {
         // 1. Get number
@@ -136,12 +123,21 @@ public class NumberService {
                 .createdBy(principal.userId())
                 .build();
 
-        // 4. Save Number
+        // 4. Get HLR Data
+        Optional<HlrData> hlrOpt = hlrClient.lookup(number.getE164Number(), false);
+        if (hlrOpt.isPresent()) {
+            HlrData hlr = hlrOpt.get();
+
+            number.setCurrentCarrier(hlr.currentNetwork());
+            number.setOriginalCarrier(
+                    number.getOriginalCarrier() != null ? number.getOriginalCarrier() : hlr.originNetwork());
+            number.setPorted(hlr.isPorted());
+            number.setLastHlrCheck(Instant.now());
+            number.setStatus(PhoneNumber.NumberStatus.ACTIVE);
+        }
+
+        // 5. Save number
         phoneNumberRepository.save(number);
-
-        // TODO: hlr lookup
-
-        // TODO: hlr update
 
         // 6. Convert to result DTO
         return AddNumberResult.created(toDetails(number, principal));
@@ -170,6 +166,7 @@ public class NumberService {
     }
 
     private NumberDetails toDetails(PhoneNumber n, UserPrincipal principal) {
+        // 1. Get own rating
         var ownRating = principal == null
                 ? 0
                 : phoneNumberRatingRepository.findByUserIdAndNumberId(
@@ -177,19 +174,27 @@ public class NumberService {
                     n.getId()
                 ).orElse(PhoneNumberRating.builder().score((short)0).build()).getScore();
 
-        HlrInfo hlr = HlrInfo.builder()
-                .liveStatus("LIVE") // TODO
-                .mcc("TODO")
-                .mnc("TODO")
-                .currentNetwork("TODO")
-                .originalNetwork("TODO")
-                .isPorted(false)
-                .isRoaming(false)
-                .roamingCountry("TODO")
-                .location("TODO")
-                .fetchedAt("TODO")
-                .build();
+        // 2. Request HLR-info
+        HlrInfo hlrInfo = null;
+        Optional<HlrData> hlrOpt = hlrClient.lookup(n.getE164Number(), false);
+        if (hlrOpt.isPresent()) {
+            HlrData hlr = hlrOpt.get();
 
+            hlrInfo = HlrInfo.builder()
+                    .liveStatus(hlr.liveStatus())
+                    .mcc(hlr.mcc())
+                    .mnc(hlr.mnc())
+                    .currentNetwork(hlr.currentNetwork())
+                    .originalNetwork(hlr.originNetwork())
+                    .isPorted(hlr.isPorted())
+                    .isRoaming(hlr.isRoaming())
+                    .roamingCountry(hlr.roamingCountry())
+                    .location(hlr.location())
+                    .fetchedAt(hlr.fetchedAt().toString())
+                    .build();
+        }
+
+        // 3. Set score info
         ScoreInfo scoreInfo = ScoreInfo.builder()
                 .score(n.getCurrentScore() == null ? 0 : n.getCurrentScore())
                 .verdict(n.getCurrentVerdict().toString())
@@ -197,6 +202,7 @@ public class NumberService {
                 .calculatedAt("TODO")
                 .build();
 
+        // 4. Set common info
         NumberSummary summary = NumberSummary.builder()
                 .id(String.valueOf(n.getId()))
                 .e164(n.getE164Number())
@@ -217,9 +223,10 @@ public class NumberService {
 
                 .build();
 
+        // 5. Create final DTO
         return NumberDetails.builder()
                 .commonInfo(summary)
-                .hlrInfo(hlr)
+                .hlrInfo(hlrInfo)
                 .scoreInfo(scoreInfo)
                 .build();
     }

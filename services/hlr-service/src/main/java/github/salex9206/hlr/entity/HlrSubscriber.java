@@ -49,7 +49,8 @@ public class HlrSubscriber {
     private boolean roaming;
 
     /** ISO 3166-1 alpha-2: "RU", "DE". */
-    @Column(name = "home_country", nullable = false, length = 2)
+    @Column(name = "home_country", columnDefinition = "CHAR(2)")
+    @JdbcTypeCode(SqlTypes.CHAR)
     private String homeCountry;
 
     /** "Moscow", "Berlin". */

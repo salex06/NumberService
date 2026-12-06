@@ -80,7 +80,6 @@ function renderNumber() {
 
   // NUM-1: общая информация
   document.getElementById('gE164').textContent = n.commonInfo.e164;
-  document.getElementById('gAddedBy').textContent = n.commonInfo.createdByDisplayName || '—';
   document.getElementById('gType').textContent = typeLabel(n.commonInfo.numberType);
   document.getElementById('gCountry').textContent = n.commonInfo.countryCode || '—';
   document.getElementById('gRegion').textContent = n.commonInfo.regionCode || '—';
@@ -91,7 +90,6 @@ function renderNumber() {
   document.getElementById('hLive').textContent = hlr ? (hlr.liveStatus || '—') : 'Нет данных';
   document.getElementById('hMccMnc').textContent = hlr ? `${hlr.mcc || '—'} / ${hlr.mnc || '—'}` : '—';
   document.getElementById('hCurrent').textContent = hlr ? (hlr.currentNetwork || '—') : '—';
-  document.getElementById('hOrigin').textContent = (hlr && hlr.isPorted) ? (hlr.originNetwork || '—') : '—';
   document.getElementById('hRoaming').textContent = hlr ? (hlr.isRoaming ? 'Да' : 'Нет') : '—';
   document.getElementById('hLocation').textContent = (hlr && hlr.isRoaming) ? (hlr.roamingCountry || hlr.location || '—') : '—';
   document.getElementById('hFetchedAt').textContent = hlr ? fmtDate(hlr.fetchedAt) : '—';
@@ -114,7 +112,7 @@ function renderNumber() {
   document.getElementById('ratingsCount').textContent = n.commonInfo.ratingCount || 0;
 
   // Собственная оценка (SCR-1, SCR-2)
-  myRating = n.myRating != null ? Number(n.commonInfo.myRating) : 0;
+  myRating = n.commonInfo.myRating != null ? Number(n.commonInfo.myRating) : 0;
   initialRating = myRating;
   const myRow = document.getElementById('myRatingRow');
   myRow.hidden = !isUser();
@@ -129,7 +127,6 @@ function renderNumber() {
   renderTags(n.commonInfo.tags || []);
 
   // NUM-1: кнопки
-  document.getElementById('refreshHlrBtn').hidden = !isModerator();
   document.getElementById('editTagsBtn').hidden = !isModerator();
 
   // NUM-2, NUM-3: удаление номера
@@ -271,26 +268,6 @@ document.getElementById('tagsForm').addEventListener('submit', async (e) => {
   showToast('Теги сохранены', 'success');
   document.getElementById('tagsDialog').close();
   await loadNumber();
-});
-
-/* ---------- NUM-1: обновление HLR ---------- */
-
-document.getElementById('refreshHlrBtn').addEventListener('click', async () => {
-  const btn = document.getElementById('refreshHlrBtn');
-  btn.disabled = true;
-  btn.textContent = 'Обновление…';
-  try {
-    const resp = await fetch(`/api/numbers/${encodeURIComponent(numberId)}/hlr-refresh`, {
-      method: 'POST', headers: authHeaders(),
-    });
-    if (resp.status === 429) { showToast('Слишком часто. Повторите позже', 'error'); return; }
-    if (!resp.ok) { showToast('HLR недоступен', 'error'); return; }
-    showToast('HLR-данные обновлены', 'success');
-    await loadNumber();
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Обновить данные HLR';
-  }
 });
 
 /* ---------- NUM-2, NUM-3: удаление номера ---------- */
