@@ -3,6 +3,7 @@ package github.salex9206.number.exception;
 import github.salex9206.shared.web.error.ErrorResponse;
 import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -32,6 +33,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UnknownTagException.class)
     public ResponseEntity<?> unknownTags(UnknownTagException e) {
         return handle(e.getMessage(), HttpStatus.UNPROCESSABLE_ENTITY);
+    }
+
+    @ExceptionHandler(InvalidCursorException.class)
+    public ResponseEntity<?> invalidCursor(InvalidCursorException e) {
+        return handle(e.getMessage(), HttpStatus.BAD_REQUEST);
     }
 
     private ResponseEntity<?> handle(String message, HttpStatus code) {

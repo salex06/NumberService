@@ -82,7 +82,8 @@ function renderNumber() {
   document.getElementById('gE164').textContent = n.commonInfo.e164;
   document.getElementById('gAddedBy').textContent = n.commonInfo.createdByDisplayName || '—';
   document.getElementById('gType').textContent = typeLabel(n.commonInfo.numberType);
-  document.getElementById('gCountry').textContent = n.commonInfo.countryCode || n.commonInfo.regionCode || '—';
+  document.getElementById('gCountry').textContent = n.commonInfo.countryCode || '—';
+  document.getElementById('gRegion').textContent = n.commonInfo.regionCode || '—';
   document.getElementById('gCreatedAt').textContent = fmtDate(n.commonInfo.createdAt);
 
   // NUM-1: HLR

@@ -1,6 +1,9 @@
 package github.salex9206.number.repository;
 
 import github.salex9206.number.domain.PhoneNumber;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.SearchResult;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -16,4 +19,6 @@ public interface PhoneNumberRepository extends JpaRepository<PhoneNumber, UUID> 
 
     List<PhoneNumber> findAllByStatusNotIn(Collection<PhoneNumber.NumberStatus> statuses);
     List<PhoneNumber> findAllByCreatedByAndStatusNotIn(UUID createdBy, Collection<PhoneNumber.NumberStatus> statuses);
+
+    List<PhoneNumber> findAll(Specification<PhoneNumber> spec, Pageable pageable);
 }

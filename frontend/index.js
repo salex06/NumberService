@@ -38,7 +38,7 @@ function renderCard(n) {
   const [vLabel, vClass] = verdictInfo(n.scoreInfo.verdict);
   const avg = Number(n.commonInfo.averageRating) || 0;
   const avgText = avg > 0 ? avg.toFixed(1) : '0';
-  const tagsHtml = (n.tags || [])
+  const tagsHtml = (n.commonInfo.tags || [])
     .map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
   const id = n.commonInfo.id;
   const e164 = escapeHtml(n.commonInfo.e164);
@@ -113,7 +113,7 @@ async function refresh() {
   const data = await fetchNumbers(params);
   const list = document.getElementById('numbersList');
 
-  const items = data.numbers || [];
+  const items = data.items || [];
   list.innerHTML = items.length
     ? items.map(renderCard).join('')
     : '<div class="empty">Номера не найдены</div>';
@@ -215,7 +215,9 @@ document.getElementById('addNumberForm').addEventListener('submit', async (e) =>
 async function loadTags() {
   let tags;
   try {
-    const resp = await fetch('/api/tags');
+    const resp = await fetch('/api/tags', {
+      headers: authHeaders(),
+    });
     if (!resp.ok) throw new Error();
     tags = await resp.json();
     tags = tags.items || tags;
